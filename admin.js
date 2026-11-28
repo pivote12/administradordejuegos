@@ -1022,7 +1022,7 @@ const FALLBACK_GAMES = [
     name: "Chunna Idioma",
     description: "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha.",
     folder: "Chunna Idioma",
-    playUrl: "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci24",
+    playUrl: "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci25",
     icon: "≬⩤",
     tags: ["idioma", "chunna", "traductor", "aprender", "alfabeto"],
     creator: "José Rafael Rodriguez Morillo",

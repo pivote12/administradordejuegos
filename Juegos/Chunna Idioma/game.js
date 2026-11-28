@@ -1799,7 +1799,7 @@
   }
 
   async function loadDict() {
-    const res = await fetch("dictionary.json?v=ci24", { cache: "no-store" });
+    const res = await fetch("dictionary.json?v=ci25", { cache: "no-store" });
     if (!res.ok) throw new Error("No se pudo cargar el diccionario Chunna");
     dict = await res.json();
     buildChunnaKeyboard();
@@ -2649,6 +2649,18 @@
 
     hits.forEach((item) => {
       const entry = item.entry;
+      const defs = Array.isArray(entry.definicion)
+        ? entry.definicion.filter(Boolean)
+        : [];
+      const meaningHtml = defs.length
+        ? "<ol class='dict-meaning-list'>" +
+          defs
+            .map(function (def) {
+              return "<li>" + def + "</li>";
+            })
+            .join("") +
+          "</ol>"
+        : "<p class='dict-meaning'>Significado en español no disponible todavía.</p>";
       const card = document.createElement("article");
       card.className = "dict-card";
       card.innerHTML =
@@ -2663,9 +2675,8 @@
         "/ (" +
         entry.help +
         ")</p>" +
-        "<p class='dict-meaning'>Significado: " +
-        item.es +
-        "</p>";
+        "<p class='dict-meaning'><strong>Significado (español):</strong></p>" +
+        meaningHtml;
       dictResults.appendChild(card);
     });
   }

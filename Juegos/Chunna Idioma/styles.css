@@ -563,6 +563,14 @@ h1, h2, h3 { margin: 0 0 8px; }
   margin: 0;
   color: var(--ink);
 }
+.dict-meaning-list {
+  margin: 6px 0 0;
+  padding-left: 1.2rem;
+  color: var(--ink);
+}
+.dict-meaning-list li {
+  margin: 0 0 6px;
+}
 
 .chunna-kb {
   position: fixed;

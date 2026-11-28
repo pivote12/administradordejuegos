@@ -165,7 +165,12 @@
         "ca": "aigua",
         "sw": "maji",
         "ga": "uisce"
-      }
+      },
+      "definicion": [
+        "Líquido transparente, incoloro, inodoro e insípido en estado puro, cuyas moléculas están formadas por dos átomos de hidrógeno y uno de oxígeno, y que constituye el componente más abundante de la superficie terrestre y el mayoritario de todos los organismos vivos (Form. H2O)",
+        "Líquido que se obtiene por infusión, disolución o emulsión de flores, plantas o frutos, empleado como refresco o en medicina y perfumería",
+        "lágrimas"
+      ]
     },
     {
       "chunna": "Ϡ",
@@ -204,7 +209,12 @@
         "ca": "amic",
         "sw": "rafiki",
         "ga": "cara"
-      }
+      },
+      "definicion": [
+        "Que tiene relación de amistad",
+        "Perteneciente o relativo a la amistad",
+        "Que gusta mucho de algo"
+      ]
     },
     {
       "chunna": "Ϡϡ",
@@ -243,7 +253,12 @@
         "ca": "amics",
         "sw": "marafiki",
         "ga": "cairde"
-      }
+      },
+      "definicion": [
+        "Que tiene relación de amistad",
+        "Perteneciente o relativo a la amistad",
+        "Que gusta mucho de algo"
+      ]
     },
     {
       "chunna": "≘⪮",
@@ -282,7 +297,12 @@
         "ca": "safata",
         "sw": "sinia",
         "ga": "tráidire"
-      }
+      },
+      "definicion": [
+        "Pieza de metal o de otra materia, plana o algo cóncava, para servir, presentar o depositar cosas",
+        "Pieza movible que divide horizontalmente el interior de un baúl, maleta, etc.",
+        "Cajón de mueble con pared delantera rebajada o sin ella"
+      ]
     },
     {
       "chunna": "⋓⪮⋈⪮",
@@ -321,7 +341,12 @@
         "ca": "bo",
         "sw": "mzuri",
         "ga": "maith"
-      }
+      },
+      "definicion": [
+        "De valor positivo, acorde con las cualidades que cabe atribuirle por su naturaleza o destino",
+        "Gustoso, apetecible, agradable, divertido",
+        "Que goza de perfecta salud"
+      ]
     },
     {
       "chunna": "⊴⨔",
@@ -360,7 +385,12 @@
         "ca": "tenda",
         "sw": "hema",
         "ga": "puball"
-      }
+      },
+      "definicion": [
+        "Pez teleósteo fisóstomo, de agua dulce, generalmente verdoso por encima y amarillo por debajo, escamas grandes y una sola aleta dorsal, de boca pequeña sin dientes y con dos pequeñas barbas a los lados de la boca, y algunas de cuyas especies se crían como ornamentales",
+        "Gajo de uvas",
+        "Gran toldo que cubre un circo o cualquier otro recinto amplio"
+      ]
     },
     {
       "chunna": "≬⩤",
@@ -399,7 +429,10 @@
         "ca": "chunna",
         "sw": "chunna",
         "ga": "chunna"
-      }
+      },
+      "definicion": [
+        "Lengua artificial inventada; el idioma Chunna."
+      ]
     },
     {
       "chunna": "⋑⨿",
@@ -438,7 +471,12 @@
         "ca": "com",
         "sw": "jinsi",
         "ga": "conas"
-      }
+      },
+      "definicion": [
+        "De qué modo, de qué manera",
+        "Manera, modo",
+        "Por qué motivo, causa o razón; en fuerza o en virtud de qué"
+      ]
     },
     {
       "chunna": "ϠϠ⫲",
@@ -477,7 +515,12 @@
         "ca": "dau",
         "sw": "kete",
         "ga": "dísle"
-      }
+      },
+      "definicion": [
+        "En los juegos de azar, objeto generalmente cúbico en cuyas caras aparecen puntos, que representan distintos números, o figuras diferentes",
+        "Pieza cúbica de metal u otra materia dura, que se usa en las máquinas para servir de apoyo a los tornillos, ejes, etc., y mantenerlos en equilibrio",
+        "Pedazo pequeño y prismático de hierro que se introducía en la antigua carga de metralla"
+      ]
     },
     {
       "chunna": "≘⨔",
@@ -516,7 +559,12 @@
         "ca": "de",
         "sw": "ya",
         "ga": "de"
-      }
+      },
+      "definicion": [
+        "Denota posesión o pertenencia.",
+        "Indica origen, procedencia o naturaleza.",
+        "Sirve para introducir el complemento de algunos verbos."
+      ]
     },
     {
       "chunna": "⨿⪮ϡ",
@@ -555,7 +603,12 @@
         "ca": "diners",
         "sw": "pesa",
         "ga": "airgead"
-      }
+      },
+      "definicion": [
+        "Moneda corriente",
+        "Moneda de plata y cobre usada en Castilla en el siglo xiv y que equivalía a dos cornados",
+        "Antigua moneda de plata del Perú"
+      ]
     },
     {
       "chunna": "⪮⫲⫲ϖ",
@@ -594,7 +647,10 @@
         "ca": "el",
         "sw": "hiyo",
         "ga": "an"
-      }
+      },
+      "definicion": [
+        "Artículo determinado masculino singular. Antepuesto a un sustantivo forma una expresión definida."
+      ]
     },
     {
       "chunna": "⊴⊘",
@@ -633,7 +689,12 @@
         "ca": "està",
         "sw": "ni",
         "ga": "tá"
-      }
+      },
+      "definicion": [
+        "Usado para expresar un determinado estado del sujeto",
+        "Dicho de una persona o de una cosa: Existir, hallarse en este o aquel lugar, situación, condición o modo actual de ser",
+        "Permanecer o hallarse con cierta estabilidad en un lugar, situación, condición, etc."
+      ]
     },
     {
       "chunna": "⊴⊘≬",
@@ -672,7 +733,12 @@
         "ca": "estar",
         "sw": "kuwa",
         "ga": "bheith"
-      }
+      },
+      "definicion": [
+        "Usado para expresar un determinado estado del sujeto",
+        "Dicho de una persona o de una cosa: Existir, hallarse en este o aquel lugar, situación, condición o modo actual de ser",
+        "Permanecer o hallarse con cierta estabilidad en un lugar, situación, condición, etc."
+      ]
     },
     {
       "chunna": "⊴⊘≬≬",
@@ -711,7 +777,12 @@
         "ca": "estàs",
         "sw": "wewe",
         "ga": "tá tú"
-      }
+      },
+      "definicion": [
+        "Usado para expresar un determinado estado del sujeto",
+        "Dicho de una persona o de una cosa: Existir, hallarse en este o aquel lugar, situación, condición o modo actual de ser",
+        "Permanecer o hallarse con cierta estabilidad en un lugar, situación, condición, etc."
+      ]
     },
     {
       "chunna": "⋈⫵",
@@ -750,7 +821,12 @@
         "ca": "estómac",
         "sw": "tumbo",
         "ga": "bolg"
-      }
+      },
+      "definicion": [
+        "Parte ensanchada del aparato digestivo, situada entre el esófago y el intestino, cuyas paredes segregan los fermentos gástricos",
+        "Capacidad para tolerar o hacer cosas desagradables",
+        "Falta de escrúpulos morales"
+      ]
     },
     {
       "chunna": "⨖⨖⫵",
@@ -789,7 +865,12 @@
         "ca": "fregar",
         "sw": "sugua",
         "ga": "scúradh"
-      }
+      },
+      "definicion": [
+        "Limpiar algo restregándolo con un estropajo, un cepillo, etc., empapado en agua y jabón u otro líquido adecuado",
+        "Restregar con fuerza una cosa con otra",
+        "Fastidiar, molestar, jorobar"
+      ]
     },
     {
       "chunna": "⋹⫵⪮⫵",
@@ -828,7 +909,12 @@
         "ca": "genial",
         "sw": "bora",
         "ga": "iontach"
-      }
+      },
+      "definicion": [
+        "Sobresaliente, extremado, que revela genio creador",
+        "Muy bueno",
+        "Placentero, que causa deleite o alegría"
+      ]
     },
     {
       "chunna": "⊟⊟⋒ϖ⊟",
@@ -867,7 +953,12 @@
         "ca": "gegant",
         "sw": "jitu",
         "ga": "fathach"
-      }
+      },
+      "definicion": [
+        "Excesivo o muy sobresaliente en su línea",
+        "Mucho mayor de lo considerado normal",
+        "Ser fabuloso de enorme estatura, con figura humana, que aparece en cuentos y fábulas mitológicas"
+      ]
     },
     {
       "chunna": "⋑⊩≬",
@@ -906,7 +997,12 @@
         "ca": "crit",
         "sw": "kilele",
         "ga": "scréach"
-      }
+      },
+      "definicion": [
+        "Voz muy esforzada y levantada",
+        "Expresión que se profiere levantando mucho la voz",
+        "Chirrido de los hielos de los mares glaciales al ir a quebrarse por estar sometidos a presiones"
+      ]
     },
     {
       "chunna": "⋑ϖ",
@@ -945,7 +1041,12 @@
         "ca": "hola",
         "sw": "habari",
         "ga": "dia dhuit"
-      }
+      },
+      "definicion": [
+        "Usado como salutación familiar",
+        "Usado para denotar extrañeza, placentera o desagradable",
+        "Era usado para llamar a los inferiores"
+      ]
     },
     {
       "chunna": "⋈⊥⊥",
@@ -984,7 +1085,12 @@
         "ca": "idea",
         "sw": "wazo",
         "ga": "smaoineamh"
-      }
+      },
+      "definicion": [
+        "Primero y más obvio de los actos del entendimiento, que se limita al simple conocimiento de algo",
+        "Conocimiento puro, racional, debido a las naturales condiciones del entendimiento humano",
+        "Imagen o representación que del objeto percibido queda en la mente"
+      ]
     },
     {
       "chunna": "⊥⫲",
@@ -1023,7 +1129,10 @@
         "ca": "la",
         "sw": "ile",
         "ga": "an"
-      }
+      },
+      "definicion": [
+        "Artículo determinado femenino singular. Antepuesto a un sustantivo forma una expresión definida."
+      ]
     },
     {
       "chunna": "⊥⊴",
@@ -1062,7 +1171,12 @@
         "ca": "lliure",
         "sw": "huru",
         "ga": "saor"
-      }
+      },
+      "definicion": [
+        "Que tiene facultad para obrar o no obrar",
+        "Que no es esclavo",
+        "Que no está preso"
+      ]
     },
     {
       "chunna": "≡⊩⨿⊴",
@@ -1101,7 +1215,10 @@
         "ca": "línia",
         "sw": "mstari",
         "ga": "líne"
-      }
+      },
+      "definicion": [
+        "Sucesión continua e indefinida de puntos en el espacio. (línea)"
+      ]
     },
     {
       "chunna": "⋒ϠϠ",
@@ -1140,7 +1257,12 @@
         "ca": "llanterna",
         "sw": "tochi",
         "ga": "tóirse"
-      }
+      },
+      "definicion": [
+        "Aparato eléctrico portátil, con pila y bombilla, para proyectar luz",
+        "Farol portátil con una sola cara de vidrio y un asa en la opuesta",
+        "Construcción en forma de torre pequeña, con ventanas, generalmente de planta circular o poligonal, que se levanta como remate de una cúpula para dar luz al interior"
+      ]
     },
     {
       "chunna": "⋺⋒⋒",
@@ -1179,7 +1301,12 @@
         "ca": "dolent",
         "sw": "mbaya",
         "ga": "dona"
-      }
+      },
+      "definicion": [
+        "De valor negativo, falto de las cualidades que cabe atribuirle por su naturaleza, función o destino",
+        "Dicho de una cosa, deteriorada o estropeada",
+        "Inhábil, torpe, especialmente en su profesión"
+      ]
     },
     {
       "chunna": "⋹⨖⊩⊩⊟⊟⪮",
@@ -1218,7 +1345,12 @@
         "ca": "envia",
         "sw": "tuma",
         "ga": "seol"
-      }
+      },
+      "definicion": [
+        "Oferta que una persona hace a otra de darle algo",
+        "Voto o promesa hechos a Dios, a la Virgen o a un santo",
+        "Legado de un testamento"
+      ]
     },
     {
       "chunna": "⊥⨔⨿⫲⫲",
@@ -1257,7 +1389,12 @@
         "ca": "demà",
         "sw": "kesho",
         "ga": "amárach"
-      }
+      },
+      "definicion": [
+        "Parte del día comprendida entre el amanecer y el mediodía, o la hora de comer o almorzar",
+        "Parte del día comprendida entre la medianoche y el mediodía",
+        "Por la mañana"
+      ]
     },
     {
       "chunna": "⊘⊘",
@@ -1296,7 +1433,12 @@
         "ca": "mar",
         "sw": "bahari",
         "ga": "muir"
-      }
+      },
+      "definicion": [
+        "Masa de agua salada que cubre la mayor parte de la superficie terrestre",
+        "Cada una de las partes en que se considera dividido el mar",
+        "Agitación misma del mar o conjunto de sus olas, y aun el tamaño de estas"
+      ]
     },
     {
       "chunna": "⌖≡⋺",
@@ -1335,7 +1477,12 @@
         "ca": "matar",
         "sw": "ua",
         "ga": "maraigh"
-      }
+      },
+      "definicion": [
+        "Quitar la vida a un ser vivo",
+        "Perder la vida involuntariamente",
+        "Hacer la matanza del cerdo"
+      ]
     },
     {
       "chunna": "⋹⫲",
@@ -1374,7 +1521,10 @@
         "ca": "matemàtiques",
         "sw": "hisabati",
         "ga": "matamaitic"
-      }
+      },
+      "definicion": [
+        "Ciencia deductiva que estudia las propiedades de los entes abstractos, como números, figuras geométricas o símbolos, y sus relaciones."
+      ]
     },
     {
       "chunna": "⊘≬⨖Ϡ",
@@ -1413,7 +1563,12 @@
         "ca": "res",
         "sw": "hakuna",
         "ga": "dada"
-      }
+      },
+      "definicion": [
+        "Ninguna cosa",
+        "Ninguna cantidad o ninguna porción",
+        "Expresa una cantidad pequeña de alguna magnitud, a menudo el tiempo"
+      ]
     },
     {
       "chunna": "⊘⫵⊘",
@@ -1452,7 +1607,12 @@
         "ca": "no",
         "sw": "hapana",
         "ga": "níl"
-      }
+      },
+      "definicion": [
+        "Expresa negación",
+        "Introduce un contraste entre lo expresado por el elemento sobre el que incide y algún otro segmento presente o sobrentendido",
+        "Denota la inexistencia, o lo contrario, de lo designado por la voz a la que precede o la ausencia de lo expresado por ella"
+      ]
     },
     {
       "chunna": "⫲⫵",
@@ -1491,7 +1651,11 @@
         "ca": "postres",
         "sw": "dessert",
         "ga": "milseog"
-      }
+      },
+      "definicion": [
+        "Alimento, especialmente fruta o dulce, servido como final de una comida",
+        "En algunos juegos, pie"
+      ]
     },
     {
       "chunna": "⋒⋒⪮",
@@ -1530,7 +1694,12 @@
         "ca": "qui",
         "sw": "nani",
         "ga": "cé"
-      }
+      },
+      "definicion": [
+        "Qué persona",
+        "Introduce construcciones en las que se expresa vivo deseo de que algo ocurra o haya ocurrido",
+        "En la construcción distributiva quién(es)… quién(es)…, equivale a uno(s)… otro(s)…"
+      ]
     },
     {
       "chunna": "⊥⨔⋈",
@@ -1569,7 +1738,10 @@
         "ca": "ets",
         "sw": "wewe ni",
         "ga": "is"
-      }
+      },
+      "definicion": [
+        "Forma verbal de ser/estar usada en español rioplatense: «vos sos»."
+      ]
     },
     {
       "chunna": "⋈⋈⋑",
@@ -1608,7 +1780,12 @@
         "ca": "temps",
         "sw": "wakati",
         "ga": "am"
-      }
+      },
+      "definicion": [
+        "Magnitud física que permite ordenar la secuencia de los sucesos, estableciendo un pasado, un presente y un futuro, y cuya unidad en el sistema internacional es el segundo",
+        "Parte de la secuencia de los sucesos",
+        "Época durante la cual vive alguien o sucede algo"
+      ]
     },
     {
       "chunna": "⪮⪮",
@@ -1647,7 +1824,12 @@
         "ca": "buit",
         "sw": "tupu",
         "ga": "folamh"
-      }
+      },
+      "definicion": [
+        "Falto de contenido físico o mental",
+        "Dicho de un sitio, que está con menos gente de la que puede concurrir a él",
+        "Dicho de un cargo, un empleo o una dignidad, que está sin proveer"
+      ]
     },
     {
       "chunna": "⪮⪮⊟",
@@ -1686,7 +1868,10 @@
         "ca": "zoològic",
         "sw": "zoo",
         "ga": "zú"
-      }
+      },
+      "definicion": [
+        "Parque o jardín en el que se conservan y cuidan animales vivos, a menudo para exposición pública. (zoológico)"
+      ]
     },
     {
       "chunna": "⊟⫲⊟⫲",
@@ -1725,7 +1910,11 @@
         "ca": "por",
         "sw": "hofu",
         "ga": "eagla"
-      }
+      },
+      "definicion": [
+        "Angustia por un riesgo o daño real o imaginario",
+        "Recelo o aprensión que alguien tiene de que le suceda algo contrario a lo que desea"
+      ]
     },
     {
       "chunna": "ϡϡ⋈⋈Ϡ",
@@ -1764,7 +1953,12 @@
         "ca": "país",
         "sw": "nchi",
         "ga": "tír"
-      }
+      },
+      "definicion": [
+        "Territorio constituido en Estado soberano",
+        "Territorio, con características geográficas y culturales propias, que puede constituir una entidad política dentro de un Estado",
+        "Conjunto de los habitantes de un país"
+      ]
     },
     {
       "chunna": "ϖ⨔⊘",
@@ -1803,7 +1997,12 @@
         "ca": "nació",
         "sw": "taifa",
         "ga": "náisiún"
-      }
+      },
+      "definicion": [
+        "Conjunto de personas de un mismo origen y que generalmente hablan un mismo idioma y tienen una tradición común",
+        "Territorio de una nación",
+        "Conjunto de los habitantes de un país regido por el mismo Gobierno"
+      ]
     },
     {
       "chunna": "ϖ⩤",
@@ -1842,7 +2041,12 @@
         "ca": "a",
         "sw": "a",
         "ga": "a"
-      }
+      },
+      "definicion": [
+        "Preposición que indica dirección, término o destino.",
+        "Introduce el complemento directo de persona.",
+        "Indica tiempo aproximado o modo."
+      ]
     },
     {
       "chunna": "⊥⊥Ϡ",
@@ -1881,7 +2085,12 @@
         "ca": "rosa",
         "sw": "waridi",
         "ga": "rós"
-      }
+      },
+      "definicion": [
+        "Flor del rosal, notable por su belleza, la suavidad de su fragancia y su color. Suele llevar el mismo calificativo de la planta que la produce",
+        "Objeto cuya forma recuerda la de la rosa",
+        "palomitas"
+      ]
     },
     {
       "chunna": "⋓⨖⨖⩤⊥",
@@ -1920,7 +2129,12 @@
         "ca": "cel",
         "sw": "angani",
         "ga": "spéir"
-      }
+      },
+      "definicion": [
+        "Espacio indefinido que parece rodear la Tierra y en el que se mueven los astros.",
+        "Mansión eterna de los bienaventurados.",
+        "Clima propio de una región."
+      ]
     },
     {
       "chunna": "⊩⋺⋓⊩",
@@ -1959,7 +2173,12 @@
         "ca": "ho",
         "sw": "hicho",
         "ga": "é"
-      }
+      },
+      "definicion": [
+        "Forma que, en acusativo, designa a alguien o algo mencionado en el discurso, distinto de quien lo enuncia y del destinatario",
+        "Forma que, en acusativo, designa a la persona a la que se dirige quien habla o escribe",
+        "Usado en locuciones verbales y expresiones sin referencia a un sustantivo expreso o sobrentendido"
+      ]
     }
   ]
 }
