@@ -1799,7 +1799,7 @@
   }
 
   async function loadDict() {
-    const res = await fetch("dictionary.json?v=ci23", { cache: "no-store" });
+    const res = await fetch("dictionary.json?v=ci24", { cache: "no-store" });
     if (!res.ok) throw new Error("No se pudo cargar el diccionario Chunna");
     dict = await res.json();
     buildChunnaKeyboard();
@@ -2602,6 +2602,86 @@
     renderLearnHub();
     show("screenLearnHub");
   });
+  const dictSearch = document.getElementById("dictSearch");
+  const dictResults = document.getElementById("dictResults");
+  const dictCount = document.getElementById("dictCount");
+
+  function renderDictResults(query) {
+    const q = fold(query).trim();
+    const entries = allEntries()
+      .map((entry) => ({
+        entry: entry,
+        es: (entry.words && entry.words.es) || ""
+      }))
+      .filter((item) => item.es)
+      .sort((a, b) => fold(a.es).localeCompare(fold(b.es)));
+
+    let hits = entries;
+    if (q) {
+      hits = entries.filter((item) => {
+        const es = fold(item.es);
+        return es === q || es.startsWith(q) || es.indexOf(q) >= 0;
+      });
+      hits.sort((a, b) => {
+        const ae = fold(a.es);
+        const be = fold(b.es);
+        const aScore = ae === q ? 0 : ae.startsWith(q) ? 1 : 2;
+        const bScore = be === q ? 0 : be.startsWith(q) ? 1 : 2;
+        return aScore - bScore || ae.localeCompare(be);
+      });
+    }
+
+    dictResults.innerHTML = "";
+    if (!hits.length) {
+      dictCount.textContent = q
+        ? "No hay resultados para “" + query.trim() + "”"
+        : "0 palabras";
+      const empty = document.createElement("p");
+      empty.className = "hint";
+      empty.textContent = "Probá otra palabra en español.";
+      dictResults.appendChild(empty);
+      return;
+    }
+
+    dictCount.textContent = q
+      ? hits.length + (hits.length === 1 ? " resultado" : " resultados")
+      : "Mostrando todas · " + hits.length + " palabras";
+
+    hits.forEach((item) => {
+      const entry = item.entry;
+      const card = document.createElement("article");
+      card.className = "dict-card";
+      card.innerHTML =
+        "<p class='dict-es'>Español: <strong>" +
+        item.es +
+        "</strong></p>" +
+        "<p class='dict-chunna mono'>" +
+        entry.chunna +
+        "</p>" +
+        "<p class='dict-pron mono'>/" +
+        entry.ipa +
+        "/ (" +
+        entry.help +
+        ")</p>" +
+        "<p class='dict-meaning'>Significado: " +
+        item.es +
+        "</p>";
+      dictResults.appendChild(card);
+    });
+  }
+
+  function openDict() {
+    stopSpeak();
+    hideChunnaKeyboard();
+    show("screenDict");
+    renderDictResults(dictSearch.value || "");
+    dictSearch.focus();
+  }
+
+  document.getElementById("btnDictTitle").addEventListener("click", openDict);
+  document.getElementById("btnBackDict").addEventListener("click", () => show("screenTitle"));
+  dictSearch.addEventListener("input", () => renderDictResults(dictSearch.value));
+
   document.getElementById("btnFacts").addEventListener("click", () => {
     renderFacts();
     show("screenFacts");

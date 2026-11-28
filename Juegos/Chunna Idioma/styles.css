@@ -520,6 +520,50 @@ h1, h2, h3 { margin: 0 0 8px; }
   font-weight: 800;
 }
 
+#dictSearch {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  color: var(--ink);
+  background: rgb(2 6 23 / 0.55);
+}
+.dict-results {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+  max-height: min(60vh, 560px);
+  overflow: auto;
+}
+.dict-card {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: rgb(2 6 23 / 0.45);
+}
+.dict-card .dict-es {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.dict-card .dict-chunna {
+  margin: 0 0 6px;
+  font-size: clamp(1.35rem, 4vw, 1.9rem);
+  font-weight: 800;
+  color: var(--accent);
+  word-break: break-word;
+}
+.dict-card .dict-pron {
+  margin: 0 0 4px;
+  font-weight: 700;
+}
+.dict-card .dict-meaning {
+  margin: 0;
+  color: var(--ink);
+}
+
 .chunna-kb {
   position: fixed;
   left: 0;

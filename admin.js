@@ -698,8 +698,8 @@ const GAME_I18N = {
     ko: { name: "AI 회의", description: "AI를 고르고 메시지를 보내면 무작위 순서로 답합니다." },
   },
   "chunna-idioma": {
-    es: { name: "Chunna Idioma", description: "Traductor, aprendizaje, charlas, conversación online entre dispositivos y racha." },
-    en: { name: "Chunna Language", description: "Translator, learning, chats, online conversation between devices and streak." },
+    es: { name: "Chunna Idioma", description: "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha." },
+    en: { name: "Chunna Language", description: "Translator, ES→Chunna dictionary, learning, online chats and streak." },
     fr: { name: "Langue Chunna", description: "Traducteur et mode apprentissage (5 niveaux par mot), voix robotique et alphabet Chunna." },
     de: { name: "Chunna-Sprache", description: "Übersetzer und Lernmodus mit 5 Stufen pro Wort, Roboterstimme und Chunna-Alphabet." },
     pt: { name: "Idioma Chunna", description: "Tradutor e modo aprender com 5 níveis por palavra, voz robótica e alfabeto Chunna." },
@@ -1020,9 +1020,9 @@ const FALLBACK_GAMES = [
   {
     id: "chunna-idioma",
     name: "Chunna Idioma",
-    description: "Traductor, aprendizaje, charlas, conversación online entre dispositivos y racha.",
+    description: "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha.",
     folder: "Chunna Idioma",
-    playUrl: "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci23",
+    playUrl: "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci24",
     icon: "≬⩤",
     tags: ["idioma", "chunna", "traductor", "aprender", "alfabeto"],
     creator: "José Rafael Rodriguez Morillo",
