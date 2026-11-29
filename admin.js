@@ -1018,6 +1018,16 @@ const FALLBACK_GAMES = [
     year: 2026,
   },
   {
+    id: "countryball-country-ball",
+    name: "Countryball Country Ball",
+    description: "Creá países, ubicálos en el mapa mundial y sobreviví en eventos donde solo uno queda en pie.",
+    folder: "Countryball Country Ball",
+    icon: "🌍",
+    tags: ["países", "mapa", "countryball", "supervivencia", "creator"],
+    creator: "José Rafael Rodriguez Morillo",
+    year: 2026,
+  },
+  {
     id: "chunna-idioma",
     name: "Chunna Idioma",
     description: "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha.",
@@ -1218,7 +1228,7 @@ async function loadGames() {
     if (location.protocol === "file:") {
       throw new Error("file-protocol");
     }
-    const response = await fetch("games.json?v=menu49", { cache: "no-store" });
+    const response = await fetch("games.json?v=menu50", { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo leer games.json");
     const data = await response.json();
     allGames = (data.games || [])

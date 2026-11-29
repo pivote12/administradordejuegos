@@ -469,6 +469,22 @@
       "year": 2026
     },
     {
+      "id": "countryball-country-ball",
+      "name": "Countryball Country Ball",
+      "description": "Creá países, ubicálos en el mapa mundial y sobreviví en eventos donde solo uno queda en pie.",
+      "folder": "Countryball Country Ball",
+      "icon": "🌍",
+      "tags": [
+        "países",
+        "mapa",
+        "countryball",
+        "supervivencia",
+        "creator"
+      ],
+      "creator": "José Rafael Rodriguez Morillo",
+      "year": 2026
+    },
+    {
       "id": "chunna-idioma",
       "name": "Chunna Idioma",
       "description": "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha.",

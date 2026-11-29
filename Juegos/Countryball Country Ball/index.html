@@ -1,0 +1,491 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Countryball Country Ball</title>
+  <link rel="stylesheet" href="styles.css?v=cb1" />
+  <link rel="stylesheet" href="../../shared-music.css?v=global1" />
+</head>
+<body>
+  <section id="screenTitle" class="screen active">
+    <div class="card hero">
+      <p class="badge">🌐</p>
+      <h1>Countryball Country Ball</h1>
+      <p class="subtitle">Creá países, agregalos al mundo y sobreviví hasta que quede uno solo.</p>
+      <p class="creator">Creador: José Rafael Rodriguez Morillo · 2026</p>
+      <div class="hero-actions">
+        <button type="button" class="btn primary" id="btnPlay">Jugar</button>
+        <button type="button" class="btn primary" id="btnCreate">Crear</button>
+        <button type="button" class="btn ghost" id="btnList">Lista de países</button>
+        <a class="btn ghost" href="../../index.html">Volver al administrador</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenCreate" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackCreate">←</button>
+      <div class="bar-titles">
+        <h2>Crear país</h2>
+        <p class="hint">Nombre, logo, tamaño, lugar, tiempo, parecido e idiomas</p>
+      </div>
+      <button type="button" class="btn primary" id="btnSaveCountry">Guardar país</button>
+    </header>
+    <div class="layout-2">
+      <div class="panel">
+        <label class="field">
+          <span>Nombre</span>
+          <input id="countryName" maxlength="60" type="text" />
+        </label>
+        <label class="field">
+          <span>Logo</span>
+          <input id="countryLogo" maxlength="8" type="text" placeholder="Emoji o texto corto" />
+        </label>
+        <div class="row-2">
+          <label class="field">
+            <span>Tamaño (km2)</span>
+            <input id="countryArea" type="number" min="1" step="1" />
+          </label>
+          <label class="field">
+            <span>Modo de lugar</span>
+            <select id="placeMode">
+              <option value="area">Área del mapa</option>
+              <option value="draw">Dibujar en el agua</option>
+            </select>
+          </label>
+        </div>
+        <div class="panel subtle">
+          <p class="hint strong">Lugar</p>
+          <p class="hint" id="placeHint">Modo área: tocá celdas de tierra para dominarlas.</p>
+          <div class="toolbar">
+            <button type="button" class="btn ghost" id="btnClearSelection">Limpiar selección</button>
+            <button type="button" class="btn ghost" id="btnFinishDraw">Cerrar dibujo</button>
+          </div>
+          <p class="hint" id="selectionStats">Sin territorio seleccionado.</p>
+        </div>
+
+        <div class="panel subtle">
+          <p class="hint strong">Tiempo</p>
+          <label class="field">
+            <span>Tipo de tiempo</span>
+            <select id="timeMode">
+              <option value="gregorian">Gregoriano</option>
+              <option value="nearest">Zona del país más cercano</option>
+              <option value="custom">Calendario propio</option>
+            </select>
+          </label>
+          <div id="customTimeFields">
+            <label class="field">
+              <span>Dónde comenzó el calendario</span>
+              <input id="calendarOrigin" type="text" maxlength="80" />
+            </label>
+            <div class="row-2">
+              <label class="field">
+                <span>Cuántos meses tiene</span>
+                <input id="calendarMonthCount" type="number" min="1" max="24" value="12" />
+              </label>
+              <label class="field">
+                <span>Días por semana</span>
+                <input id="calendarWeekLength" type="number" min="1" max="14" value="7" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Nombres de los meses (separados por coma)</span>
+              <textarea id="calendarMonths" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>Nombres de los días (separados por coma)</span>
+              <textarea id="calendarWeekdays" rows="2"></textarea>
+            </label>
+            <div class="row-2">
+              <label class="field">
+                <span>¿Hay años bisiestos?</span>
+                <select id="calendarLeapEnabled">
+                  <option value="yes">Sí</option>
+                  <option value="no">No</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Cada cuántos años</span>
+                <input id="calendarLeapEvery" type="number" min="1" value="4" />
+              </label>
+            </div>
+            <div class="row-2">
+              <label class="field">
+                <span>Mes que recibe días extra</span>
+                <input id="calendarLeapMonth" type="number" min="1" value="2" />
+              </label>
+              <label class="field">
+                <span>Cuántos días extra</span>
+                <input id="calendarLeapDays" type="number" min="0" value="1" />
+              </label>
+            </div>
+            <label class="field">
+              <span>Formato de fecha</span>
+              <select id="calendarDateFormat">
+                <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                <option value="YYYY/DD/MM">YYYY/DD/MM</option>
+                <option value="YYYY/MM/DD">YYYY/MM/DD</option>
+                <option value="MM/YYYY/DD">MM/YYYY/DD</option>
+                <option value="DD/YYYY/MM">DD/YYYY/MM</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel subtle">
+          <p class="hint strong">País real más parecido</p>
+          <div class="row-2">
+            <label class="field">
+              <span>País real más parecido</span>
+              <select id="closestCountry"></select>
+            </label>
+            <label class="field">
+              <span>% de parecido</span>
+              <input id="similarityPercent" type="number" min="0" max="100" value="50" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel subtle">
+          <p class="hint strong">Idiomas principales (máximo 5)</p>
+          <div class="languages-grid" id="languageGrid"></div>
+          <p class="hint" id="languageHint">0/5 idiomas elegidos.</p>
+        </div>
+      </div>
+
+      <div class="panel map-panel">
+        <div class="toolbar">
+          <button type="button" class="btn ghost" id="btnZoomIn">+</button>
+          <button type="button" class="btn ghost" id="btnZoomOut">−</button>
+          <button type="button" class="btn ghost" id="btnResetMap">Centrar</button>
+        </div>
+        <svg id="editorMap" viewBox="0 0 1200 680" aria-label="Mapa editor"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenList" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackList">←</button>
+      <div class="bar-titles">
+        <h2>Lista mundial</h2>
+        <p class="hint">Países reales y creados</p>
+      </div>
+      <input id="listSearch" class="search-input" type="search" placeholder="Buscar país..." />
+    </header>
+    <div class="panel">
+      <div id="countryList" class="country-list"></div>
+    </div>
+  </section>
+
+  <section id="screenPlay" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackPlay">←</button>
+      <div class="bar-titles">
+        <h2>Jugar</h2>
+        <p class="hint">Elegí el evento y dejá que sobreviva un solo país</p>
+      </div>
+    </header>
+    <div class="layout-2 play-layout">
+      <div class="panel">
+        <label class="field">
+          <span>Evento</span>
+          <select id="eventMode">
+            <option value="letters">Una letra desaparece</option>
+            <option value="flagColors">Colores de banderas desaparecen</option>
+            <option value="ball">Pelotita rápida</option>
+            <option value="languages">Idiomas seleccionados</option>
+            <option value="neighbors">País aleatorio y vecinos</option>
+            <option value="yearRule">Año de creación</option>
+          </select>
+        </label>
+        <div id="eventOptions"></div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" id="btnStartSim">Empezar</button>
+          <button type="button" class="btn ghost" id="btnStepSim">Siguiente paso</button>
+          <button type="button" class="btn ghost" id="btnResetSim">Resetear</button>
+        </div>
+        <p class="hint" id="simStatus">Todavía no empezó ninguna simulación.</p>
+        <div class="elimination-log" id="simLog"></div>
+      </div>
+      <div class="panel map-panel">
+        <svg id="worldMap" viewBox="0 0 1200 680" aria-label="Mapa mundial"></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenView" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackView">←</button>
+      <div class="bar-titles">
+        <h2>País</h2>
+        <p class="hint">Ficha detallada</p>
+      </div>
+    </header>
+    <div class="panel" id="countryView"></div>
+  </section>
+
+  <div class="now-playing" id="nowPlaying">
+    <div class="now-playing-controls">
+      <button type="button" class="music-btn" id="btnMusicStop" title="Pausar">▶</button>
+      <button type="button" class="music-btn" id="btnMusicPrev" title="Anterior">⏮</button>
+      <button type="button" class="music-btn" id="btnMusicNext" title="Siguiente">⏭</button>
+    </div>
+    <p class="now-playing-info">
+      <span class="now-playing-label">Canción:</span>
+      <span class="now-playing-title" id="nowPlayingTitle">—</span>
+    </p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+  <script src="../../shared-music.js?v=global5"></script>
+  <script src="game.js?v=cb1"></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <title>Countryball Country Ball</title>
+  <link rel="stylesheet" href="styles.css?v=cb1" />
+  <link rel="stylesheet" href="../../shared-music.css?v=global1" />
+</head>
+<body>
+  <section id="screenTitle" class="screen active">
+    <div class="card title-card">
+      <p class="badge">🌍</p>
+      <h1>Countryball Country Ball</h1>
+      <p>Creá países, dibujalos en el mundo y hacé que solo sobreviva uno.</p>
+      <p class="creator">Creador: José Rafael Rodriguez Morillo · 2026</p>
+      <div class="title-actions">
+        <button type="button" class="btn primary" id="btnPlay">Jugar</button>
+        <button type="button" class="btn primary" id="btnCreate">Crear</button>
+      </div>
+      <a class="btn ghost" href="../../index.html">Volver al administrador</a>
+    </div>
+  </section>
+
+  <section id="screenCreate" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackCreate">←</button>
+      <div class="bar-titles">
+        <h2>Crear país</h2>
+        <p class="hint">Nombre, territorio, idiomas, tiempo y parecido real</p>
+      </div>
+      <button type="button" class="btn ghost" id="btnOpenRegistry">Lista mundial</button>
+    </header>
+
+    <div class="panel form-panel">
+      <div class="grid two">
+        <label class="field">
+          <span>Nombre</span>
+          <input id="countryName" maxlength="48" type="text" />
+        </label>
+        <label class="field">
+          <span>Logo / bandera</span>
+          <input id="countryLogo" accept="image/*" type="file" />
+        </label>
+      </div>
+
+      <div class="grid three">
+        <label class="field">
+          <span>Tamaño (km²)</span>
+          <input id="countryArea" min="1" step="1" type="number" />
+        </label>
+        <label class="field">
+          <span>Año de creación</span>
+          <input id="countryYear" min="1" max="9999" step="1" type="number" value="2026" />
+        </label>
+        <label class="field">
+          <span>País real más parecido</span>
+          <select id="similarCountry"></select>
+        </label>
+      </div>
+
+      <div class="grid two">
+        <label class="field">
+          <span>% de parecido</span>
+          <input id="similarPercent" min="0" max="100" step="1" type="number" value="50" />
+        </label>
+        <label class="field">
+          <span>Modo de lugar</span>
+          <select id="placeMode">
+            <option value="claim">Dominar área del mapa</option>
+            <option value="draw">Dibujar país en el agua</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field">
+        <span>Idiomas principales (máximo 5)</span>
+        <div class="lang-picker" id="languagePicker"></div>
+        <p class="hint" id="languageCount">0 seleccionados</p>
+      </div>
+
+      <fieldset class="fieldset">
+        <legend>Tiempo</legend>
+        <div class="grid three">
+          <label class="field">
+            <span>Tipo de tiempo</span>
+            <select id="calendarMode">
+              <option value="gregoriano">Gregoriano</option>
+              <option value="cercano">Zona del país real más cercano</option>
+              <option value="custom">Calendario propio</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Zona horaria cercana</span>
+            <input id="timezoneNear" type="text" placeholder="Ej: UTC-3" />
+          </label>
+          <label class="field">
+            <span>Formato de fecha</span>
+            <select id="dateFormat">
+              <option>DD/MM/YYYY</option>
+              <option>MM/DD/YYYY</option>
+              <option>YYYY/DD/MM</option>
+              <option>YYYY/MM/DD</option>
+              <option>MM/YYYY/DD</option>
+              <option>DD/YYYY/MM</option>
+            </select>
+          </label>
+        </div>
+        <div id="customCalendarBlock" class="custom-calendar hidden">
+          <div class="grid three">
+            <label class="field"><span>Dónde comenzó el calendario</span><input id="calendarStart" type="text" /></label>
+            <label class="field"><span>Cuántos meses tiene</span><input id="monthsCount" type="number" min="1" max="24" value="12" /></label>
+            <label class="field"><span>Días de la semana</span><input id="weekDaysCount" type="number" min="1" max="14" value="7" /></label>
+          </div>
+          <div class="grid three">
+            <label class="field"><span>¿Hay años bisiestos?</span><select id="leapEnabled"><option value="si">Sí</option><option value="no">No</option></select></label>
+            <label class="field"><span>Cada cuántos años</span><input id="leapEvery" type="number" min="1" value="4" /></label>
+            <label class="field"><span>Mes bisiesto (+días)</span><input id="leapTarget" type="text" placeholder="Mes 2 +1" /></label>
+          </div>
+          <label class="field"><span>Meses (separados por coma)</span><textarea id="monthNames" rows="2"></textarea></label>
+          <label class="field"><span>Días de la semana (separados por coma)</span><textarea id="weekDayNames" rows="2"></textarea></label>
+        </div>
+      </fieldset>
+
+      <div class="territory-wrap">
+        <div class="territory-head">
+          <div>
+            <h3>Territorio</h3>
+            <p class="hint" id="territoryHint">En modo área: hacé clic en países/áreas del mapa. En modo dibujo: dibujá solo sobre agua.</p>
+          </div>
+          <div class="toolbar compact">
+            <button type="button" class="btn ghost" id="btnClearTerritory">Limpiar territorio</button>
+            <button type="button" class="btn ghost" id="btnFitMap">Centrar mapa</button>
+          </div>
+        </div>
+        <div class="map-shell create-map-shell">
+          <canvas id="editorCanvas"></canvas>
+        </div>
+        <p class="hint" id="territorySummary">0 áreas seleccionadas · 0 polígonos dibujados</p>
+      </div>
+
+      <div class="toolbar wrap">
+        <button type="button" class="btn primary" id="btnSaveCountry">Guardar país</button>
+        <button type="button" class="btn ghost" id="btnExportCreated">Guardar JSON del juego</button>
+        <label class="btn ghost inline-file">Cargar JSON<input id="importCreated" type="file" accept="application/json" hidden /></label>
+      </div>
+      <p class="hint">Los países creados también se guardan en este navegador. El botón JSON sirve para persistirlos como archivo del proyecto.</p>
+    </div>
+  </section>
+
+  <section id="screenRegistry" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackRegistry">←</button>
+      <div class="bar-titles">
+        <h2>Lista mundial</h2>
+        <p class="hint">Países reales y creados</p>
+      </div>
+    </header>
+    <div class="panel">
+      <div class="toolbar wrap">
+        <input id="registrySearch" class="search-input" type="search" placeholder="Buscar país..." />
+        <select id="registryFilter">
+          <option value="all">Todos</option>
+          <option value="real">Solo reales</option>
+          <option value="created">Solo creados</option>
+        </select>
+      </div>
+      <div class="country-list" id="registryList"></div>
+    </div>
+  </section>
+
+  <section id="screenPlay" class="screen">
+    <header class="bar">
+      <button type="button" class="btn ghost" id="btnBackPlay">←</button>
+      <div class="bar-titles">
+        <h2>Jugar</h2>
+        <p class="hint">Elegí un evento y hacé que sobreviva un país</p>
+      </div>
+      <button type="button" class="btn ghost" id="btnViewRegistryFromPlay">Lista</button>
+    </header>
+    <div class="panel">
+      <div class="grid three">
+        <label class="field">
+          <span>Evento mundial</span>
+          <select id="eventType">
+            <option value="letter">Una letra desaparece</option>
+            <option value="flag">Desaparecen colores de bandera</option>
+            <option value="ball">Pelotita eliminadora</option>
+            <option value="language">Idiomas elegidos</option>
+            <option value="neighbors">País y vecinos en cadena</option>
+            <option value="year">Año y país creado un año después</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Año base (modo año)</span>
+          <input id="eventYear" type="number" min="1" max="9999" value="2026" />
+        </label>
+        <div class="field">
+          <span>Estado</span>
+          <p class="status-box" id="playStatus">Listo para empezar</p>
+        </div>
+      </div>
+
+      <div class="toolbar wrap">
+        <button type="button" class="btn primary" id="btnStartSimulation">Iniciar</button>
+        <button type="button" class="btn ghost" id="btnNextStep">Siguiente paso</button>
+        <button type="button" class="btn ghost" id="btnAutoRun">Auto</button>
+        <button type="button" class="btn ghost" id="btnResetSimulation">Resetear</button>
+      </div>
+
+      <div class="map-shell play-map-shell">
+        <canvas id="playCanvas"></canvas>
+      </div>
+      <div class="grid two">
+        <div>
+          <h3>Log</h3>
+          <div class="event-log" id="eventLog"></div>
+        </div>
+        <div>
+          <h3>Supervivientes</h3>
+          <div class="survivor-list" id="survivorList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="now-playing" id="nowPlaying">
+    <div class="now-playing-controls">
+      <button type="button" class="music-btn" id="btnMusicStop" title="Pausar">▶</button>
+      <button type="button" class="music-btn" id="btnMusicPrev" title="Anterior">⏮</button>
+      <button type="button" class="music-btn" id="btnMusicNext" title="Siguiente">⏭</button>
+    </div>
+    <p class="now-playing-info">
+      <span class="now-playing-label">Canción:</span>
+      <span class="now-playing-title" id="nowPlayingTitle">—</span>
+    </p>
+  </div>
+
+  <script src="../../shared-music.js?v=global5"></script>
+  <script src="game.js?v=cb1"></script>
+</body>
+</html>
