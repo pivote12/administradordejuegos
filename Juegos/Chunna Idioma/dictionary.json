@@ -2179,6 +2179,50 @@
         "Forma que, en acusativo, designa a la persona a la que se dirige quien habla o escribe",
         "Usado en locuciones verbales y expresiones sin referencia a un sustantivo expreso o sobrentendido"
       ]
+    },
+    {
+      "chunna": "⨿⨿≘",
+      "ipa": "kɒnkɒnkə",
+      "help": "concónca",
+      "words": {
+        "es": "sol",
+        "en": "sun",
+        "fr": "soleil",
+        "de": "sonne",
+        "pt": "sol",
+        "it": "sole",
+        "ru": "солнце",
+        "pl": "słońce",
+        "nl": "zon",
+        "zh": "太阳",
+        "ja": "太陽",
+        "ko": "태양",
+        "ar": "شمس",
+        "hi": "सूरज",
+        "tr": "güneş",
+        "sv": "sol",
+        "no": "sol",
+        "da": "sol",
+        "fi": "aurinko",
+        "el": "ήλιος",
+        "he": "שמש",
+        "th": "ดวงอาทิตย์",
+        "vi": "mặt trời",
+        "id": "matahari",
+        "ms": "matahari",
+        "uk": "сонце",
+        "cs": "slunce",
+        "ro": "soare",
+        "hu": "nap",
+        "ca": "sol",
+        "sw": "jua",
+        "ga": "grian"
+      },
+      "definicion": [
+        "Estrella luminosa, centro del sistema planetario en que está situada la Tierra.",
+        "Luz, calor o influjo del sol.",
+        "Tiempo que el Sol emplea en dar aparentemente una vuelta alrededor de la Tierra."
+      ]
     }
   ]
 }
