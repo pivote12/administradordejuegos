@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countryball Game</title>
+  <link rel="stylesheet" href="styles.css?v=cbg1" />
+  <link rel="stylesheet" href="../../shared-music.css?v=global1" />
+</head>
+<body>
+  <div id="app">
+    <section id="screenTitle" class="screen active">
+      <div class="title-bg" aria-hidden="true"></div>
+      <div class="title-card">
+        <div class="logo-badge">⚪</div>
+        <h1>Countryball Game</h1>
+        <p class="subtitle">Creá countryballs, mapas y comidas. Viví en el lugar o sobreviví al apocalipsis zombie.</p>
+        <p class="creator">José Rafael Rodriguez Morillo · 2026</p>
+        <div class="title-actions">
+          <button type="button" class="btn primary" id="btnGoPlay">Jugar</button>
+          <button type="button" class="btn accent" id="btnGoCreateBall">Crear Countryball</button>
+          <button type="button" class="btn" id="btnGoCreateMap">Crear Mapa</button>
+          <button type="button" class="btn" id="btnGoCreateFood">Crear Comida/Bebida</button>
+          <button type="button" class="btn ghost" id="btnGoLibrary">Biblioteca</button>
+        </div>
+        <a class="btn ghost link-back" href="../../index.html">Volver al administrador</a>
+      </div>
+    </section>
+
+    <section id="screenCreateBall" class="screen">
+      <div class="panel wide">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Crear Countryball</h2>
+        </header>
+        <label class="field">
+          <span>Nombre</span>
+          <input type="text" id="ballName" maxlength="32" placeholder="Ej: Polanda" />
+        </label>
+        <div class="flag-workspace">
+          <div class="flag-tools">
+            <label class="field compact">
+              <span>Color</span>
+              <input type="color" id="flagColor" value="#e11d48" />
+            </label>
+            <label class="field compact">
+              <span>Pincel</span>
+              <input type="range" id="flagBrush" min="4" max="36" value="14" />
+            </label>
+            <button type="button" class="btn" id="btnFlagEraser">Borrar</button>
+            <button type="button" class="btn" id="btnFlagClear">Limpiar</button>
+            <p class="hint">Dibujá la bandera. Al guardar se le pone cara feliz automáticamente.</p>
+          </div>
+          <div class="flag-stage">
+            <canvas id="flagCanvas" width="256" height="256"></canvas>
+            <canvas id="flagPreview" width="128" height="128"></canvas>
+          </div>
+        </div>
+        <button type="button" class="btn primary full" id="btnSaveBall">Guardar Countryball</button>
+      </div>
+    </section>
+
+    <section id="screenCreateMap" class="screen">
+      <div class="panel wide">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Crear Mapa</h2>
+        </header>
+        <label class="field">
+          <span>Nombre del mapa</span>
+          <input type="text" id="mapName" maxlength="32" placeholder="Ej: Isla Verde" />
+        </label>
+        <div class="map-toolbar">
+          <label class="field compact">
+            <span>Modo de bloque</span>
+            <select id="blockMode">
+              <option value="fondo">Fondo</option>
+              <option value="objeto">Objeto</option>
+            </select>
+          </label>
+          <label class="field compact">
+            <span>Color</span>
+            <input type="color" id="blockColor" value="#4ade80" />
+          </label>
+          <button type="button" class="btn" id="btnMapErase">Goma</button>
+          <button type="button" class="btn" id="btnMapClear">Limpiar mapa</button>
+          <p class="hint">Clic o arrastrá para pintar. Fondo = suelo. Objeto = cosas encima.</p>
+        </div>
+        <canvas id="mapEditor" width="640" height="400"></canvas>
+        <button type="button" class="btn primary full" id="btnSaveMap">Guardar mapa</button>
+      </div>
+    </section>
+
+    <section id="screenCreateFood" class="screen">
+      <div class="panel">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Crear Comida / Bebida</h2>
+        </header>
+        <label class="field">
+          <span>Nombre</span>
+          <input type="text" id="foodName" maxlength="28" placeholder="Ej: Empanada" />
+        </label>
+        <label class="field">
+          <span>Tipo</span>
+          <select id="foodType">
+            <option value="comida">Comida</option>
+            <option value="bebida">Bebida</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Color</span>
+          <input type="color" id="foodColor" value="#f59e0b" />
+        </label>
+        <label class="field">
+          <span>Emoji / símbolo</span>
+          <input type="text" id="foodEmoji" maxlength="4" value="🍽️" />
+        </label>
+        <button type="button" class="btn primary full" id="btnSaveFood">Guardar</button>
+      </div>
+    </section>
+
+    <section id="screenLibrary" class="screen">
+      <div class="panel wide">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Biblioteca</h2>
+        </header>
+        <div class="library-grid">
+          <div>
+            <h3>Countryballs</h3>
+            <ul class="asset-list" id="listBalls"></ul>
+          </div>
+          <div>
+            <h3>Mapas</h3>
+            <ul class="asset-list" id="listMaps"></ul>
+          </div>
+          <div>
+            <h3>Comidas y bebidas</h3>
+            <ul class="asset-list" id="listFoods"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenSetup" class="screen">
+      <div class="panel wide">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Preparar partida</h2>
+        </header>
+        <label class="field">
+          <span>Mapa</span>
+          <select id="setupMap"></select>
+        </label>
+        <div class="setup-section">
+          <h3>Countryballs a usar</h3>
+          <div class="pick-grid" id="setupBalls"></div>
+        </div>
+        <div class="setup-section">
+          <h3>Modo</h3>
+          <div class="mode-row">
+            <label class="mode-card">
+              <input type="radio" name="playMode" value="vivir" checked />
+              <span>Vivir en el lugar</span>
+              <small>Explorá, seleccioná países y dale de comer.</small>
+            </label>
+            <label class="mode-card">
+              <input type="radio" name="playMode" value="zombie" />
+              <span>Apocalipsis zombie</span>
+              <small>Sobreviví mientras aparecen zombies en el mapa.</small>
+            </label>
+          </div>
+        </div>
+        <button type="button" class="btn primary full" id="btnStartGame">Jugar</button>
+      </div>
+    </section>
+
+    <section id="screenPlay" class="screen">
+      <header class="play-header">
+        <button type="button" class="btn icon" id="btnExitPlay">←</button>
+        <div>
+          <h2 id="playTitle">Partida</h2>
+          <p class="meta" id="playMeta">—</p>
+        </div>
+        <div class="play-actions">
+          <button type="button" class="btn" id="btnPauseZombies" hidden>Pausar zombies</button>
+        </div>
+      </header>
+      <div class="play-layout">
+        <canvas id="playCanvas" width="800" height="480"></canvas>
+        <aside class="inspect-panel" id="inspectPanel">
+          <h3>Inspección</h3>
+          <p class="hint" id="inspectEmpty">Click izquierdo en un countryball para seleccionarlo.</p>
+          <div id="inspectBody" hidden>
+            <img id="inspectImg" alt="" width="96" height="96" />
+            <h4 id="inspectName">—</h4>
+            <p id="inspectMood">Estado: feliz</p>
+            <p id="inspectLikes">Le gusta descubrir comidas nuevas.</p>
+            <div class="food-give">
+              <h5>Dar comida / bebida</h5>
+              <div class="pick-grid small" id="giveFoods"></div>
+              <p class="reaction" id="foodReaction"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+      <p class="play-hint">WASD / flechas mueven el seleccionado · Click izquierdo selecciona · Click derecho mueve hacia ahí</p>
+    </section>
+  </div>
+
+  <script src="../../shared-music.js"></script>
+  <script src="game.js?v=cbg1"></script>
+</body>
+</html>

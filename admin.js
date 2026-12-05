@@ -1028,6 +1028,16 @@ const FALLBACK_GAMES = [
     year: 2026,
   },
   {
+    id: "countryball-game",
+    name: "Countryball Game",
+    description: "Creá countryballs con bandera, mapas con bloques, comidas y jugá Vivir en el lugar o Apocalipsis zombie.",
+    folder: "Countryball Game",
+    icon: "⚪",
+    tags: ["countryball", "mapa", "creator", "zombie"],
+    creator: "José Rafael Rodriguez Morillo",
+    year: 2026,
+  },
+  {
     id: "chunna-idioma",
     name: "Chunna Idioma",
     description: "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha.",
@@ -1228,7 +1238,7 @@ async function loadGames() {
     if (location.protocol === "file:") {
       throw new Error("file-protocol");
     }
-    const response = await fetch("games.json?v=menu50", { cache: "no-store" });
+    const response = await fetch("games.json?v=menu51", { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo leer games.json");
     const data = await response.json();
     allGames = (data.games || [])
