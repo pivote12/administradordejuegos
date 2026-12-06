@@ -12,14 +12,12 @@
 
   const PET_TYPES = [
     { id: "none", name: "Ninguna", emoji: "" },
-    { id: "perro", name: "Perro", emoji: "🐕" },
     { id: "gato", name: "Gato", emoji: "🐈" },
-    { id: "aguila", name: "Águila", emoji: "🦅" },
-    { id: "oso", name: "Oso", emoji: "🐻" },
-    { id: "dragon", name: "Dragón", emoji: "🐉" },
-    { id: "lobo", name: "Lobo", emoji: "🐺" },
-    { id: "conejo", name: "Conejo", emoji: "🐇" },
-    { id: "serpiente", name: "Serpiente", emoji: "🐍" },
+    { id: "tigre", name: "Tigre", emoji: "🐅" },
+    { id: "perro", name: "Perro", emoji: "🐕" },
+    { id: "leopardo", name: "Leopardo", emoji: "🐆" },
+    { id: "leon", name: "León", emoji: "🦁" },
+    { id: "oveja", name: "Oveja", emoji: "🐑" },
   ];
 
   const state = {
