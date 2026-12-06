@@ -1144,8 +1144,22 @@
     show("setup");
   }
 
-  /* ---------- Zombie Video ---------- */
+  /* ---------- Zombie Video (real 15 min) ---------- */
+  const VIDEO_SECONDS = 15 * 60;
+  const VIDEO_FPS = 2;
+  const VIDEO_FRAMES = VIDEO_SECONDS * VIDEO_FPS;
+  const VIDEO_W = 960;
+  const VIDEO_H = 540;
+
   function renderZombieSetup() {
+    const mapSel = $("zombieMap");
+    mapSel.innerHTML = "";
+    PRESET_MAPS.forEach((m) => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = m.name;
+      mapSel.appendChild(opt);
+    });
     const wrap = $("zombieCast");
     wrap.innerHTML = "";
     if (!state.balls.length) {
@@ -1172,56 +1186,67 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  function videoLine(cast, phase) {
-    const a = pick(cast);
-    const others = cast.filter((c) => c.id !== a.id);
-    const b = others.length ? pick(others) : a;
+  function seeded(n) {
+    const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
+  function phaseAt(t) {
+    if (t < 180) return "intro";
+    if (t < 420) return "panic";
+    if (t < 720) return "discuss";
+    return "escape";
+  }
+
+  function videoLineFor(cast, phase, tick) {
+    const a = cast[Math.floor(seeded(tick * 3.1) * cast.length) % cast.length];
+    const b = cast[Math.floor(seeded(tick * 7.7 + 2) * cast.length) % cast.length];
     const rel = getRelation(a.id, b.id);
-    const lines = {
+    const pool = {
       intro: [
-        a.name + ": ¿Alguien más escuchó ese ruido?",
-        a.name + ": Tenemos que salir de acá vivos.",
-        a.name + ": No me gusta este lugar. Para nada.",
+        a.name + ": Este lugar se siente raro.",
+        a.name + ": ¿Alguien más vio eso afuera?",
+        a.name + ": Si vamos a escapar, hay que organizarnos.",
       ],
       panic: [
-        a.name + ": ¡Hay algo en la puerta!",
-        a.name + ": Corran. Ahora.",
-        a.name + ": Si nos quedamos quietos, estamos fritos.",
+        a.name + ": ¡Zombies cerca! No se separen.",
+        a.name + ": ¡Corran hacia el otro lado del mapa!",
+        a.name + ": Escucho pasos. Muchos pasos.",
       ],
       discuss:
         rel === "friend"
           ? [
-              a.name + ": " + b.name + ", yo te creo. Vamos juntos.",
-              a.name + ": Con " + b.name + " tenemos chance.",
-              b.name + ": Gracias, " + a.name + ". No te dejo atrás.",
+              a.name + ": " + b.name + ", quedate conmigo.",
+              b.name + ": Voy con " + a.name + ". Confío.",
+              a.name + ": Juntos salimos de " + (state.video && state.video.mapName) + ".",
             ]
           : rel === "enemy"
             ? [
-                a.name + ": Yo no confío en " + b.name + ".",
-                a.name + ": " + b.name + " nos va a hundir.",
-                b.name + ": Callate, " + a.name + ". Vos sos el problema.",
+                a.name + ": No quiero estar cerca de " + b.name + ".",
+                b.name + ": " + a.name + " solo piensa en sí.",
+                a.name + ": Si " + b.name + " falla, nos comen.",
               ]
             : [
-                a.name + ": " + b.name + ", ¿vos viste la salida?",
-                a.name + ": Alguien tiene un plan de verdad?",
-                b.name + ": Si discutimos más, el zombie nos agarra.",
+                a.name + ": " + b.name + ", ¿viste una salida?",
+                b.name + ": Discutamos menos y miremos el mapa.",
+                a.name + ": Alguien cubra la puerta.",
               ],
       escape: [
-        a.name + ": La ventana. Por la ventana.",
-        a.name + ": Yo agarro la llave. Cubranme.",
-        a.name + ": Quien se quede, se queda. Yo me voy.",
+        a.name + ": Última chance. Por allá.",
+        a.name + ": Quien pueda, que escape ahora.",
+        b.name + ": No miro atrás. Me voy.",
       ],
     };
-    return pick(lines[phase] || lines.discuss);
+    return pool[phase][Math.floor(seeded(tick) * pool[phase].length) % pool[phase].length];
   }
 
   function appendChat(text) {
     const log = $("zombieChat");
     const line = document.createElement("div");
     line.className = "chat-line";
-    const strong = document.createElement("strong");
-    const parts = text.split(": ");
+    const parts = String(text).split(": ");
     if (parts.length > 1) {
+      const strong = document.createElement("strong");
       strong.textContent = parts.shift();
       line.appendChild(strong);
       line.appendChild(document.createTextNode(": " + parts.join(": ")));
@@ -1245,12 +1270,263 @@
     });
   }
 
+  function formatClock(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function buildVideoScene(cast, map) {
+    const actors = cast.map((c, i) => ({
+      id: c.id,
+      name: c.name,
+      image: c.image,
+      img: getImage(c.image),
+      x: 80 + (i % 6) * 120,
+      y: 90 + Math.floor(i / 6) * 100,
+      alive: true,
+      baseX: 80 + (i % 6) * 120,
+      baseY: 90 + Math.floor(i / 6) * 100,
+    }));
+    return {
+      map,
+      mapName: map.name,
+      actors,
+      zombies: [],
+      subtitle: "Empieza el escape en " + map.name + ".",
+      phase: "intro",
+      t: 0,
+    };
+  }
+
+  function simulateVideoScene(scene, t) {
+    scene.t = t;
+    scene.phase = phaseAt(t);
+    const w = VIDEO_W;
+    const h = VIDEO_H;
+    scene.actors.forEach((a, i) => {
+      if (!a.alive) return;
+      const wander = seeded(i * 17 + Math.floor(t / 2));
+      const ang = wander * Math.PI * 2 + t * (0.15 + seeded(i + 3) * 0.2);
+      const rad = 40 + seeded(i * 9) * 70;
+      a.x = a.baseX + Math.cos(ang) * rad;
+      a.y = a.baseY + Math.sin(ang * 0.9) * (rad * 0.55);
+      a.x = Math.max(30, Math.min(w - 30, a.x));
+      a.y = Math.max(40, Math.min(h - 50, a.y));
+    });
+
+    const wantZombies = 1 + Math.floor(t / 120);
+    while (scene.zombies.length < wantZombies) {
+      const n = scene.zombies.length;
+      scene.zombies.push({
+        x: seeded(n * 5 + 1) * w,
+        y: seeded(n * 8 + 2) * h,
+        speed: 35 + seeded(n + 4) * 40,
+        id: n,
+      });
+    }
+    scene.zombies.forEach((z, zi) => {
+      const living = scene.actors.filter((a) => a.alive);
+      if (!living.length) return;
+      let target = living[0];
+      let best = Infinity;
+      living.forEach((a) => {
+        const d = Math.hypot(a.x - z.x, a.y - z.y);
+        if (d < best) {
+          best = d;
+          target = a;
+        }
+      });
+      const ang = Math.atan2(target.y - z.y, target.x - z.x);
+      const step = z.speed * (1 / VIDEO_FPS);
+      z.x += Math.cos(ang) * step;
+      z.y += Math.sin(ang) * step;
+      if (best < 28 && t > 200 + zi * 40 && seeded(Math.floor(t) + zi * 13) > 0.992) {
+        target.alive = false;
+        scene.subtitle = target.name + " fue alcanzado por un zombie.";
+      }
+    });
+
+    if (Math.floor(t * VIDEO_FPS) % Math.floor(18 * VIDEO_FPS) === 0) {
+      scene.subtitle = videoLineFor(scene.actors, scene.phase, Math.floor(t));
+    }
+  }
+
+  function drawVideoFrame(ctx, scene) {
+    drawMapGrid(ctx, scene.map, VIDEO_W, VIDEO_H);
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(0, 0, VIDEO_W, 54);
+    ctx.fillRect(0, VIDEO_H - 78, VIDEO_W, 78);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 22px Trebuchet MS, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Lugar: " + scene.mapName, 16, 28);
+    ctx.fillText("Fase: " + scene.phase, 16, 48);
+    ctx.textAlign = "right";
+    ctx.fillText(formatClock(scene.t) + " / 15:00", VIDEO_W - 16, 34);
+
+    scene.zombies.forEach((z) => {
+      ctx.beginPath();
+      ctx.fillStyle = "#2e7d32";
+      ctx.arc(z.x, z.y, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = "#c8ffc8";
+      ctx.beginPath();
+      ctx.arc(z.x - 5, z.y - 3, 2.5, 0, Math.PI * 2);
+      ctx.arc(z.x + 5, z.y - 3, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#111";
+      ctx.font = "11px Trebuchet MS, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Zombie", z.x, z.y + 28);
+    });
+
+    scene.actors.forEach((a) => {
+      if (!a.alive) return;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 24, 0, Math.PI * 2);
+      ctx.clip();
+      if (a.img && a.img.complete) ctx.drawImage(a.img, a.x - 24, a.y - 24, 48, 48);
+      else {
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(a.x - 24, a.y - 24, 48, 48);
+      }
+      ctx.restore();
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 24, 0, Math.PI * 2);
+      ctx.strokeStyle = "#111";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.fillStyle = "#111";
+      ctx.font = "12px Trebuchet MS, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(a.name, a.x, a.y + 40);
+    });
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "18px Trebuchet MS, sans-serif";
+    ctx.textAlign = "left";
+    const sub = scene.subtitle || "";
+    ctx.fillText(sub.length > 90 ? sub.slice(0, 87) + "…" : sub, 16, VIDEO_H - 36);
+    ctx.font = "13px Trebuchet MS, sans-serif";
+    ctx.fillStyle = "#cde8da";
+    const living = scene.actors.filter((a) => a.alive).map((a) => a.name).join(", ");
+    ctx.fillText(
+      "Vivos: " + (living || "nadie") + " · Zombies: " + scene.zombies.length,
+      16,
+      VIDEO_H - 14
+    );
+  }
+
+  function setVideoProgress(pct, text) {
+    $("zombieProgressBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+    $("zombieProgressText").textContent = text;
+  }
+
+  function waitImage(img) {
+    if (img.complete && img.naturalWidth) return Promise.resolve();
+    return new Promise((resolve) => {
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+    });
+  }
+
+  async function encodeRealVideo(cast, map) {
+    const canvas = $("zombieRenderCanvas");
+    canvas.width = VIDEO_W;
+    canvas.height = VIDEO_H;
+    const ctx = canvas.getContext("2d");
+    const scene = buildVideoScene(cast, map);
+    await Promise.all(scene.actors.map((a) => waitImage(a.img)));
+
+    if (typeof VideoEncoder === "undefined") {
+      throw new Error("Este navegador no puede crear el video real (falta WebCodecs). Probá Chrome/Edge.");
+    }
+
+    const mod = await import("https://cdn.jsdelivr.net/npm/webm-muxer@5.0.2/build/webm-muxer.mjs");
+    const Muxer = mod.Muxer || (mod.default && mod.default.Muxer);
+    const ArrayBufferTarget = mod.ArrayBufferTarget || (mod.default && mod.default.ArrayBufferTarget);
+    if (!Muxer || !ArrayBufferTarget) throw new Error("No se pudo cargar el muxer de video.");
+
+    const target = new ArrayBufferTarget();
+    let useVp8 = true;
+    if (VideoEncoder.isConfigSupported) {
+      const vp9 = await VideoEncoder.isConfigSupported({
+        codec: "vp09.00.10.08",
+        width: VIDEO_W,
+        height: VIDEO_H,
+        bitrate: 1_200_000,
+        framerate: VIDEO_FPS,
+      });
+      useVp8 = !(vp9 && vp9.supported);
+    }
+
+    const muxer = new Muxer({
+      target,
+      video: {
+        codec: useVp8 ? "V_VP8" : "V_VP9",
+        width: VIDEO_W,
+        height: VIDEO_H,
+        frameRate: VIDEO_FPS,
+      },
+    });
+
+    const encoder = new VideoEncoder({
+      output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+      error: (err) => {
+        console.error(err);
+      },
+    });
+
+    encoder.configure({
+      codec: useVp8 ? "vp8" : "vp09.00.10.08",
+      width: VIDEO_W,
+      height: VIDEO_H,
+      bitrate: useVp8 ? 1_000_000 : 1_200_000,
+      framerate: VIDEO_FPS,
+    });
+
+    const chatEvery = Math.floor(20 * VIDEO_FPS);
+    for (let i = 0; i < VIDEO_FRAMES; i++) {
+      const t = i / VIDEO_FPS;
+      simulateVideoScene(scene, t);
+      drawVideoFrame(ctx, scene);
+      if (i % chatEvery === 0) {
+        appendChat("[" + formatClock(t) + "] " + scene.subtitle);
+        $("zombiePhase").textContent =
+          "Generando · " + formatClock(t) + " / 15:00 · " + scene.phase + " · " + scene.mapName;
+      }
+      const frame = new VideoFrame(canvas, {
+        timestamp: Math.round((i * 1_000_000) / VIDEO_FPS),
+        duration: Math.round(1_000_000 / VIDEO_FPS),
+      });
+      encoder.encode(frame, { keyFrame: i % 60 === 0 });
+      frame.close();
+      if (i % 20 === 0) {
+        setVideoProgress((i / VIDEO_FRAMES) * 100, "Generando video 15:00… " + formatClock(t) + " / 15:00");
+        await new Promise((r) => setTimeout(r, 0));
+      }
+      while (encoder.encodeQueueSize > 8) {
+        await new Promise((r) => setTimeout(r, 10));
+      }
+    }
+
+    await encoder.flush();
+    encoder.close();
+    muxer.finalize();
+    const blob = new Blob([target.buffer], { type: "video/webm" });
+    return { blob, scene };
+  }
+
   function openDecide() {
     if (!state.video || state.video.deciding) return;
     state.video.deciding = true;
-    if (state.video.timer) clearInterval(state.video.timer);
-    $("zombiePhase").textContent = "Fase: decidir sobrevivientes";
-    $("btnSkipToDecide").hidden = true;
+    $("zombiePhase").textContent = "Video listo (15:00). Elegí sobrevivientes.";
     $("zombieDecideWrap").hidden = false;
     state.zombieSurvivors = new Set();
     const wrap = $("zombieSurvivors");
@@ -1269,43 +1545,66 @@
       };
       wrap.appendChild(card);
     });
-    appendChat("Narrador: El escape terminó de discutirse. Vos elegís quién sobrevive.");
+    appendChat("Narrador: El video de 15 minutos terminó. Vos elegís quién sobrevive.");
   }
 
-  function startZombieVideo() {
+  async function startZombieVideo() {
     const cast = state.balls.filter((b) => state.zombieCast.has(b.id));
     if (cast.length < 2) {
       alert("Elegí al menos 2 countryballs para el elenco.");
       return;
     }
+    const map = PRESET_MAPS.find((m) => m.id === $("zombieMap").value) || PRESET_MAPS[0];
+    if (state.video && state.video.objectUrl) URL.revokeObjectURL(state.video.objectUrl);
+
     state.video = {
       cast,
-      phase: "intro",
-      lines: 0,
+      map,
+      mapName: map.name,
       deciding: false,
-      timer: null,
+      objectUrl: null,
+      blob: null,
+      aborted: false,
     };
+
+    const player = $("zombiePlayer");
+    player.removeAttribute("src");
+    player.load();
+    $("btnDownloadVideo").hidden = true;
     $("zombieChat").innerHTML = "";
     $("zombieResult").textContent = "";
     $("zombieDecideWrap").hidden = true;
-    $("btnSkipToDecide").hidden = false;
+    $("zombieProgressWrap").hidden = false;
+    $("btnConfirmSurvivors").disabled = false;
     renderVideoCast(cast);
-    $("zombiePhase").textContent = "Fase: intro";
     show("zombieVideo");
-    appendChat("Narrador: Empieza el escape. Nadie te pide que actúes... todavía.");
-    state.video.timer = setInterval(() => {
-      if (!state.video || state.video.deciding) return;
-      const order = ["intro", "panic", "discuss", "escape"];
-      const idx = order.indexOf(state.video.phase);
-      appendChat(videoLine(state.video.cast, state.video.phase));
-      state.video.lines += 1;
-      if (state.video.lines % 4 === 0 && idx < order.length - 1) {
-        state.video.phase = order[idx + 1];
-        $("zombiePhase").textContent = "Fase: " + state.video.phase;
-        appendChat("Narrador: Pasan a la fase " + state.video.phase + ".");
-      }
-      if (state.video.lines >= 16) openDecide();
-    }, 1800);
+    setVideoProgress(0, "Generando video real de 15:00 (países, lugar, zombies)…");
+    $("zombiePhase").textContent = "Generando video de 15 minutos…";
+    appendChat("Narrador: Grabando escape en " + map.name + ".");
+    $("btnStartZombieVideo").disabled = true;
+
+    try {
+      const { blob } = await encodeRealVideo(cast, map);
+      if (!state.video || state.video.aborted) return;
+      state.video.blob = blob;
+      state.video.objectUrl = URL.createObjectURL(blob);
+      player.src = state.video.objectUrl;
+      const dl = $("btnDownloadVideo");
+      dl.hidden = false;
+      dl.href = state.video.objectUrl;
+      dl.download = "countryball-zombi-video-15min.webm";
+      setVideoProgress(100, "Video listo: 15:00 · ya se puede reproducir y descargar.");
+      $("zombiePhase").textContent = "Video listo · duración 15:00 · " + map.name;
+      appendChat("Narrador: Video de 15 minutos generado. Descargalo o miralo acá.");
+      openDecide();
+    } catch (err) {
+      console.error(err);
+      setVideoProgress(0, "Error al generar el video.");
+      $("zombiePhase").textContent = "Error";
+      alert(err && err.message ? err.message : "No se pudo generar el video.");
+    } finally {
+      $("btnStartZombieVideo").disabled = false;
+    }
   }
 
   function confirmSurvivors() {
@@ -1318,14 +1617,19 @@
     const names = picks.map((p) => p.name).join(", ");
     $("zombieResult").textContent = "Sobreviviente(s): " + names + ".";
     $("zombieResult").className = "reaction like";
-    appendChat("Narrador: Sobreviven " + names + ". Fin del video.");
+    appendChat("Narrador: Sobreviven " + names + ". Fin.");
     $("btnConfirmSurvivors").disabled = true;
   }
 
   function exitZombieVideo() {
-    if (state.video && state.video.timer) clearInterval(state.video.timer);
+    if (state.video) state.video.aborted = true;
+    if (state.video && state.video.objectUrl) URL.revokeObjectURL(state.video.objectUrl);
     state.video = null;
     $("btnConfirmSurvivors").disabled = false;
+    $("btnDownloadVideo").hidden = true;
+    const player = $("zombiePlayer");
+    player.removeAttribute("src");
+    player.load();
     show("zombieSetup");
   }
 
@@ -1351,7 +1655,6 @@
     $("btnSpawnZombieCountry").onclick = spawnZombieCountry;
     $("btnStartZombieVideo").onclick = startZombieVideo;
     $("btnExitZombieVideo").onclick = exitZombieVideo;
-    $("btnSkipToDecide").onclick = openDecide;
     $("btnConfirmSurvivors").onclick = confirmSurvivors;
 
     $("btnAddFriend").onclick = () => {

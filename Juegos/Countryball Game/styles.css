@@ -328,6 +328,30 @@ input[type="color"] { height: 42px; padding: 4px; }
 }
 .chat-line strong { color: var(--accent); }
 .video-actions { margin-top: 16px; }
+#zombiePlayer {
+  width: 100%;
+  max-height: 540px;
+  border-radius: 16px;
+  border: 3px solid #111;
+  background: #000;
+  display: block;
+  margin-bottom: 12px;
+}
+#zombiePlayer { min-height: 200px; }
+.video-progress-wrap { margin-bottom: 12px; }
+.video-progress-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.35);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.video-progress-bar > div {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transition: width 0.1s linear;
+}
 .mode-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
