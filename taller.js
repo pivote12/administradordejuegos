@@ -7,8 +7,8 @@
   const tipo = new URLSearchParams(location.search).get("tipo") || "cara";
   const titles = {
     cara: ["Caras", "Las caras que ya dibujaste siguen guardadas."],
-    comida: ["Comidas", "Solo se listan las comidas que creaste vos."],
-    bebida: ["Bebidas", "Solo se listan las bebidas que creaste vos."],
+    comida: ["Comidas", "Comidas del taller y de Countryball Game."],
+    bebida: ["Bebidas", "Bebidas del taller y de Countryball Game."],
     cama: ["Camas", "Elegí un pack, una pelotita, pintá la sábana y después la almohada."]
   };
 

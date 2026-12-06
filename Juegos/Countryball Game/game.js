@@ -2,6 +2,8 @@
   "use strict";
 
   const STORAGE_KEY = "countryball-game-v2";
+  const SHARED_FOOD_KEY = "marble-escape-saves-v2";
+  const SHARED_FOOD_BAK = "marble-escape-saves-v2-bak";
   const MAP_COLS = 20;
   const MAP_ROWS = 12;
   const BALL_R = 22;
@@ -148,15 +150,130 @@
 
   const PRESET_MAPS = buildPresetMaps();
 
+  function readSharedSave() {
+    try {
+      const raw = localStorage.getItem(SHARED_FOOD_KEY) || localStorage.getItem(SHARED_FOOD_BAK);
+      const data = raw ? JSON.parse(raw) : { saves: [], faces: [], foods: [] };
+      if (!Array.isArray(data.saves)) data.saves = [];
+      if (!Array.isArray(data.faces)) data.faces = [];
+      if (!Array.isArray(data.foods)) data.foods = [];
+      return data;
+    } catch (_err) {
+      return { saves: [], faces: [], foods: [] };
+    }
+  }
+
+  function writeSharedSave(data) {
+    const json = JSON.stringify(data);
+    localStorage.setItem(SHARED_FOOD_KEY, json);
+    try {
+      localStorage.setItem(SHARED_FOOD_BAK, json);
+    } catch (_err) {
+      /* copia */
+    }
+  }
+
+  function makeFoodImage(color, emoji) {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = color || "#f59e0b";
+    ctx.beginPath();
+    ctx.arc(64, 64, 56, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#111";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.font = "48px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(emoji || "🍽️", 64, 68);
+    return canvas.toDataURL("image/png");
+  }
+
+  function sharedKindFromType(type) {
+    return type === "bebida" || type === "drink" ? "drink" : "food";
+  }
+
+  function typeFromSharedKind(kind) {
+    return kind === "drink" ? "bebida" : "comida";
+  }
+
+  function toGameFood(shared) {
+    const kind = sharedKindFromType(shared.kind || shared.type);
+    const image =
+      (Array.isArray(shared.frames) && shared.frames[0]) ||
+      shared.drop ||
+      shared.image ||
+      makeFoodImage(shared.color, shared.emoji);
+    return {
+      id: shared.id,
+      name: shared.name || (kind === "drink" ? "Bebida" : "Comida"),
+      type: typeFromSharedKind(kind),
+      kind,
+      color: shared.color || "#f59e0b",
+      emoji: shared.emoji || (kind === "drink" ? "🥤" : "🍽️"),
+      image,
+      ai: !!shared.ai,
+    };
+  }
+
+  function toSharedFood(gameFood) {
+    const kind = sharedKindFromType(gameFood.kind || gameFood.type);
+    const image =
+      gameFood.image ||
+      (Array.isArray(gameFood.frames) && gameFood.frames[0]) ||
+      makeFoodImage(gameFood.color, gameFood.emoji);
+    return {
+      id: gameFood.id || uid(),
+      kind,
+      name: String(gameFood.name || "").slice(0, 28),
+      frames: [image],
+      variantNames: [""],
+      drop: kind === "drink" ? image : "",
+      bottled: false,
+      ai: false,
+      color: gameFood.color || "#f59e0b",
+      emoji: gameFood.emoji || (kind === "drink" ? "🥤" : "🍽️"),
+      source: "countryball-game",
+    };
+  }
+
+  function refreshFoodsFromShared() {
+    const data = readSharedSave();
+    state.foods = (data.foods || [])
+      .filter((food) => food && !food.ai)
+      .map(toGameFood);
+  }
+
+  function migrateLocalFoodsIntoShared(localFoods) {
+    if (!Array.isArray(localFoods) || !localFoods.length) return;
+    const data = readSharedSave();
+    const ids = new Set((data.foods || []).map((f) => f.id));
+    let changed = false;
+    localFoods.forEach((food) => {
+      if (!food || ids.has(food.id)) return;
+      data.foods.push(toSharedFood(food));
+      ids.add(food.id);
+      changed = true;
+    });
+    if (changed) writeSharedSave(data);
+  }
+
   function load() {
+    let localFoods = [];
     try {
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("countryball-game-v1") || "{}");
       state.balls = Array.isArray(raw.balls) ? raw.balls : [];
-      state.foods = Array.isArray(raw.foods) ? raw.foods : [];
+      localFoods = Array.isArray(raw.foods) ? raw.foods : [];
     } catch (_err) {
       state.balls = [];
-      state.foods = [];
+      localFoods = [];
     }
+    migrateLocalFoodsIntoShared(localFoods);
+    refreshFoodsFromShared();
+    save();
   }
 
   function save() {
@@ -164,20 +281,28 @@
       STORAGE_KEY,
       JSON.stringify({
         balls: state.balls,
-        foods: state.foods,
       })
     );
+  }
+
+  function deleteSharedFood(id) {
+    const data = readSharedSave();
+    data.foods = (data.foods || []).filter((item) => item.id !== id);
+    writeSharedSave(data);
+    refreshFoodsFromShared();
   }
 
   function show(name) {
     Object.values(screens).forEach((el) => el && el.classList.remove("active"));
     screens[name].classList.add("active");
+    refreshFoodsFromShared();
     if (name === "library") renderLibrary();
     if (name === "setup") renderSetup();
     if (name === "createBall") {
       clearFlagCanvas(true);
       updateFlagPreview();
     }
+    if (name === "play") renderGiveFoods();
   }
 
   function hashStr(str) {
@@ -321,17 +446,23 @@
       alert("Poné un nombre.");
       return;
     }
-    state.foods.push({
+    const type = $("foodType").value;
+    const color = $("foodColor").value;
+    const emoji = ($("foodEmoji").value || (type === "bebida" ? "🥤" : "🍽️")).slice(0, 4);
+    const shared = toSharedFood({
       id: uid(),
       name,
-      type: $("foodType").value,
-      color: $("foodColor").value,
-      emoji: ($("foodEmoji").value || "🍽️").slice(0, 4),
-      createdAt: Date.now(),
+      type,
+      color,
+      emoji,
+      image: makeFoodImage(color, emoji),
     });
-    save();
+    const data = readSharedSave();
+    data.foods.push(shared);
+    writeSharedSave(data);
+    refreshFoodsFromShared();
     $("foodName").value = "";
-    alert('"' + name + '" guardada.');
+    alert('"' + name + '" guardada. También aparece en Comidas/Bebidas del administrador.');
   }
 
   function renderLibrary() {
@@ -359,19 +490,22 @@
       balls.appendChild(li);
     });
 
-    if (!state.foods.length) foods.innerHTML = "<li class='hint'>Todavía no hay comidas/bebidas.</li>";
+    refreshFoodsFromShared();
+    if (!state.foods.length) {
+      foods.innerHTML = "<li class='hint'>Todavía no hay comidas/bebidas. Creá en este juego o en el taller del administrador.</li>";
+    }
     state.foods.forEach((f) => {
       const li = document.createElement("li");
       li.className = "asset-item";
-      li.innerHTML = '<div class="meta-col"><strong></strong><small></small></div>';
+      li.innerHTML = '<img alt="" /><div class="meta-col"><strong></strong><small></small></div>';
+      li.querySelector("img").src = f.image;
       li.querySelector("strong").textContent = (f.emoji || "") + " " + f.name;
       li.querySelector("small").textContent = f.type;
       const del = document.createElement("button");
       del.className = "btn danger";
       del.textContent = "Borrar";
       del.onclick = () => {
-        state.foods = state.foods.filter((x) => x.id !== f.id);
-        save();
+        deleteSharedFood(f.id);
         renderLibrary();
       };
       li.appendChild(del);
@@ -571,17 +705,19 @@
   }
 
   function renderGiveFoods() {
+    refreshFoodsFromShared();
     const wrap = $("giveFoods");
     wrap.innerHTML = "";
     if (!state.foods.length) {
-      wrap.innerHTML = "<p class='hint'>Creá comidas o bebidas primero.</p>";
+      wrap.innerHTML = "<p class='hint'>Creá comidas o bebidas acá o en el taller del administrador.</p>";
       return;
     }
     state.foods.forEach((f) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "pick-card";
-      btn.innerHTML = "<strong></strong><small></small>";
+      btn.innerHTML = "<img alt='' /><strong></strong><small></small>";
+      btn.querySelector("img").src = f.image;
       btn.querySelector("strong").textContent = (f.emoji || "") + " " + f.name;
       btn.querySelector("small").textContent = f.type;
       btn.onclick = () => giveFood(f);
@@ -839,6 +975,13 @@
     $("btnStartGame").onclick = startGame;
     $("btnSpawnZombie").onclick = spawnGenericZombie;
     $("btnSpawnZombieCountry").onclick = spawnZombieCountry;
+
+    window.addEventListener("storage", (e) => {
+      if (e.key !== SHARED_FOOD_KEY && e.key !== SHARED_FOOD_BAK) return;
+      refreshFoodsFromShared();
+      if (screens.library.classList.contains("active")) renderLibrary();
+      if (screens.play.classList.contains("active")) renderGiveFoods();
+    });
 
     document.querySelectorAll("[data-back]").forEach((btn) => {
       btn.onclick = () => show(btn.getAttribute("data-back"));
