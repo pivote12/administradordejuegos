@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Countryball Game</title>
-  <link rel="stylesheet" href="styles.css?v=cbg6" />
+  <link rel="stylesheet" href="styles.css?v=cbg7" />
   <link rel="stylesheet" href="../../shared-music.css?v=global1" />
 </head>
 <body>
@@ -218,13 +218,21 @@
           <button type="button" class="btn icon" data-back="title">←</button>
           <h2>Juego Zombi Video</h2>
         </header>
-        <p class="hint">Elegí elenco y lugar. Se genera un video real de 15 minutos con países, mapa, zombies y diálogos. Después lo podés descargar y elegir sobrevivientes.</p>
+        <p class="hint">Elegí quiénes participan y quiénes sobreviven. El video se graba en vivo (real) durante 15 minutos y después lo podés descargar.</p>
         <label class="field">
           <span>Lugar / mapa</span>
           <select id="zombieMap"></select>
         </label>
-        <div class="pick-grid" id="zombieCast"></div>
-        <button type="button" class="btn primary full" id="btnStartZombieVideo">Generar video de 15 minutos</button>
+        <div class="setup-section">
+          <h3>Participan en el video</h3>
+          <div class="pick-grid" id="zombieCast"></div>
+        </div>
+        <div class="setup-section">
+          <h3>Sobreviven</h3>
+          <p class="hint">Solo entre los que participan. Deben ser uno o más.</p>
+          <div class="pick-grid" id="zombieSurvivorsSetup"></div>
+        </div>
+        <button type="button" class="btn primary full" id="btnStartZombieVideo">Grabar video real de 15 minutos</button>
       </div>
     </section>
 
@@ -232,32 +240,26 @@
       <div class="panel wide video-panel">
         <header class="panel-header">
           <button type="button" class="btn icon" id="btnExitZombieVideo">←</button>
-          <h2>Escape zombie · video</h2>
+          <h2>Escape zombie · grabación en vivo</h2>
         </header>
         <p class="meta" id="zombiePhase">Preparando…</p>
         <div class="video-progress-wrap" id="zombieProgressWrap">
           <div class="video-progress-bar"><div id="zombieProgressBar"></div></div>
-          <p class="hint" id="zombieProgressText">Generando video de 15:00…</p>
+          <p class="hint" id="zombieProgressText">Grabando en vivo 0:00 / 15:00…</p>
         </div>
-        <canvas id="zombieRenderCanvas" width="960" height="540" hidden></canvas>
-        <video id="zombiePlayer" controls playsinline></video>
+        <canvas id="zombieRenderCanvas" width="960" height="540"></canvas>
+        <video id="zombiePlayer" controls playsinline hidden></video>
         <div class="title-actions">
           <a class="btn accent" id="btnDownloadVideo" href="#" download="countryball-zombi-video-15min.webm" hidden>Descargar video (15 min)</a>
         </div>
         <div class="video-cast" id="zombieVideoCast"></div>
         <div class="chat-log" id="zombieChat"></div>
-        <div class="video-actions" id="zombieDecideWrap" hidden>
-          <h3>Elegí sobreviviente(s)</h3>
-          <p class="hint">Marcá uno o más. Es lo único que decidís vos.</p>
-          <div class="pick-grid" id="zombieSurvivors"></div>
-          <button type="button" class="btn primary full" id="btnConfirmSurvivors">Confirmar sobrevivientes</button>
-        </div>
         <p class="reaction" id="zombieResult"></p>
       </div>
     </section>
   </div>
 
   <script src="../../shared-music.js"></script>
-  <script src="game.js?v=cbg6"></script>
+  <script src="game.js?v=cbg7"></script>
 </body>
 </html>
