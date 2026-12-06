@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Countryball Game</title>
-  <link rel="stylesheet" href="styles.css?v=cbg3" />
+  <link rel="stylesheet" href="styles.css?v=cbg4" />
   <link rel="stylesheet" href="../../shared-music.css?v=global1" />
 </head>
 <body>
@@ -14,11 +14,13 @@
       <div class="title-card">
         <div class="logo-badge">⚪</div>
         <h1>Countryball Game</h1>
-        <p class="subtitle">Creá countryballs y comidas. Elegí un mapa listo y jugá Vivir en el lugar o Apocalipsis zombie.</p>
+        <p class="subtitle">Creá countryballs, mascotas opcionales, amistades y un escape zombie en video.</p>
         <p class="creator">José Rafael Rodriguez Morillo · 2026</p>
         <div class="title-actions">
           <button type="button" class="btn primary" id="btnGoPlay">Jugar</button>
-          <button type="button" class="btn accent" id="btnGoCreateBall">Crear Countryball</button>
+          <button type="button" class="btn accent" id="btnGoZombieVideo">Juego Zombi Video</button>
+          <button type="button" class="btn" id="btnGoRelations">Amistades / Enemistades</button>
+          <button type="button" class="btn" id="btnGoCreateBall">Crear Countryball</button>
           <button type="button" class="btn" id="btnGoCreateFood">Crear Comida/Bebida</button>
           <button type="button" class="btn ghost" id="btnGoLibrary">Biblioteca</button>
         </div>
@@ -89,6 +91,33 @@
       </div>
     </section>
 
+    <section id="screenRelations" class="screen">
+      <div class="panel wide">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Amistades / Enemistades</h2>
+        </header>
+        <p class="hint">Elegí dos countryballs y sumá o quitá la relación.</p>
+        <div class="row-2">
+          <label class="field">
+            <span>Countryball A</span>
+            <select id="relA"></select>
+          </label>
+          <label class="field">
+            <span>Countryball B</span>
+            <select id="relB"></select>
+          </label>
+        </div>
+        <div class="title-actions">
+          <button type="button" class="btn accent" id="btnAddFriend">Añadir amistad</button>
+          <button type="button" class="btn danger" id="btnAddEnemy">Añadir enemistad</button>
+          <button type="button" class="btn" id="btnRemoveRelation">Quitar relación</button>
+        </div>
+        <h3>Lista actual</h3>
+        <ul class="asset-list" id="relationsList"></ul>
+      </div>
+    </section>
+
     <section id="screenLibrary" class="screen">
       <div class="panel wide">
         <header class="panel-header">
@@ -105,7 +134,7 @@
             <ul class="asset-list" id="listFoods"></ul>
           </div>
         </div>
-        <p class="hint" style="margin-top:14px">Mapas fijos: Casa, Pasto, Avión, Barco, Elevador, Caja e Iglú. Las comidas se comparten con el taller del administrador.</p>
+        <p class="hint" style="margin-top:14px">Mapas fijos · comidas compartidas con el taller · mascotas opcionales al jugar.</p>
       </div>
     </section>
 
@@ -122,6 +151,11 @@
         <div class="setup-section">
           <h3>Countryballs a usar (máx. 20)</h3>
           <div class="pick-grid" id="setupBalls"></div>
+        </div>
+        <div class="setup-section">
+          <h3>Mascotas (opcional)</h3>
+          <p class="hint">Se mueven solas y protegen a su país. No las controlás.</p>
+          <div id="setupPets" class="pets-setup"></div>
         </div>
         <div class="setup-section">
           <h3>Modo</h3>
@@ -164,6 +198,7 @@
             <img id="inspectImg" alt="" width="96" height="96" />
             <h4 id="inspectName">—</h4>
             <p id="inspectSlot">Tecla: —</p>
+            <p id="inspectPet">Mascota: ninguna</p>
             <p id="inspectMood">Estado: feliz</p>
             <p id="inspectLikes">Le gusta descubrir comidas nuevas.</p>
             <div class="food-give">
@@ -176,9 +211,43 @@
       </div>
       <p class="play-hint" id="playHint">WASD mueve · Z cambia (hasta 5) · 0-9 cambian · Shift+0-9 si hay más de 10</p>
     </section>
+
+    <section id="screenZombieSetup" class="screen">
+      <div class="panel wide">
+        <header class="panel-header">
+          <button type="button" class="btn icon" data-back="title">←</button>
+          <h2>Juego Zombi Video</h2>
+        </header>
+        <p class="hint">Elegí el elenco. Vos solo mirás la discusión y al final decidís quién/quiénes sobreviven.</p>
+        <div class="pick-grid" id="zombieCast"></div>
+        <button type="button" class="btn primary full" id="btnStartZombieVideo">Empezar escape</button>
+      </div>
+    </section>
+
+    <section id="screenZombieVideo" class="screen">
+      <div class="panel wide video-panel">
+        <header class="panel-header">
+          <button type="button" class="btn icon" id="btnExitZombieVideo">←</button>
+          <h2>Escape zombie</h2>
+        </header>
+        <p class="meta" id="zombiePhase">Fase: —</p>
+        <div class="video-cast" id="zombieVideoCast"></div>
+        <div class="chat-log" id="zombieChat"></div>
+        <div class="video-actions" id="zombieDecideWrap" hidden>
+          <h3>Elegí sobreviviente(s)</h3>
+          <p class="hint">Marcá uno o más. Es lo único que decidís vos.</p>
+          <div class="pick-grid" id="zombieSurvivors"></div>
+          <button type="button" class="btn primary full" id="btnConfirmSurvivors">Confirmar sobrevivientes</button>
+        </div>
+        <div class="title-actions">
+          <button type="button" class="btn" id="btnSkipToDecide" hidden>Pasar a decidir</button>
+        </div>
+        <p class="reaction" id="zombieResult"></p>
+      </div>
+    </section>
   </div>
 
   <script src="../../shared-music.js"></script>
-  <script src="game.js?v=cbg3"></script>
+  <script src="game.js?v=cbg4"></script>
 </body>
 </html>

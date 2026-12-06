@@ -7,15 +7,33 @@
   const MAP_COLS = 20;
   const MAP_ROWS = 12;
   const BALL_R = 22;
+  const PET_R = 14;
   const MAX_BALLS = 20;
+
+  const PET_TYPES = [
+    { id: "none", name: "Ninguna", emoji: "" },
+    { id: "perro", name: "Perro", emoji: "🐕" },
+    { id: "gato", name: "Gato", emoji: "🐈" },
+    { id: "aguila", name: "Águila", emoji: "🦅" },
+    { id: "oso", name: "Oso", emoji: "🐻" },
+    { id: "dragon", name: "Dragón", emoji: "🐉" },
+    { id: "lobo", name: "Lobo", emoji: "🐺" },
+    { id: "conejo", name: "Conejo", emoji: "🐇" },
+    { id: "serpiente", name: "Serpiente", emoji: "🐍" },
+  ];
 
   const state = {
     balls: [],
     foods: [],
+    relations: {},
+    petChoices: {},
+    zombieCast: new Set(),
+    zombieSurvivors: new Set(),
     flagDrawing: false,
     flagErase: false,
     setupSelected: new Set(),
     play: null,
+    video: null,
     images: new Map(),
   };
 
@@ -24,9 +42,12 @@
     title: $("screenTitle"),
     createBall: $("screenCreateBall"),
     createFood: $("screenCreateFood"),
+    relations: $("screenRelations"),
     library: $("screenLibrary"),
     setup: $("screenSetup"),
     play: $("screenPlay"),
+    zombieSetup: $("screenZombieSetup"),
+    zombieVideo: $("screenZombieVideo"),
   };
 
   function uid() {
@@ -51,8 +72,6 @@
 
   function buildPresetMaps() {
     const maps = [];
-
-    // Casa
     {
       const fondo = emptyGrid("#d7ccc8");
       const objeto = emptyGrid(null);
@@ -65,8 +84,6 @@
       fillRect(objeto, 9, 7, 11, 10, "#a1887f");
       maps.push({ id: "casa", name: "Casa", fondo, objeto });
     }
-
-    // Pasto
     {
       const fondo = emptyGrid("#81c784");
       const objeto = emptyGrid(null);
@@ -79,8 +96,6 @@
       fillRect(objeto, 14, 2, 16, 4, "#ffffff");
       maps.push({ id: "pasto", name: "Pasto", fondo, objeto });
     }
-
-    // Avión
     {
       const fondo = emptyGrid("#90caf9");
       const objeto = emptyGrid(null);
@@ -94,8 +109,6 @@
       fillRect(objeto, 12, 5, 13, 5, "#42a5f5");
       maps.push({ id: "avion", name: "Avión", fondo, objeto });
     }
-
-    // Barco
     {
       const fondo = emptyGrid("#0288d1");
       const objeto = emptyGrid(null);
@@ -106,8 +119,6 @@
       fillRect(objeto, 11, 3, 14, 4, "#eceff1");
       maps.push({ id: "barco", name: "Barco", fondo, objeto });
     }
-
-    // Elevador
     {
       const fondo = emptyGrid("#455a64");
       const objeto = emptyGrid(null);
@@ -119,8 +130,6 @@
       fillRect(objeto, 11, 2, 12, 3, "#bbdefb");
       maps.push({ id: "elevador", name: "Elevador", fondo, objeto });
     }
-
-    // Caja
     {
       const fondo = emptyGrid("#ffe0b2");
       const objeto = emptyGrid(null);
@@ -132,8 +141,6 @@
       fillRect(objeto, 9, 2, 10, 9, "#e65100");
       maps.push({ id: "caja", name: "Caja", fondo, objeto });
     }
-
-    // Iglú
     {
       const fondo = emptyGrid("#e3f2fd");
       const objeto = emptyGrid(null);
@@ -144,11 +151,30 @@
       fillRect(objeto, 9, 6, 10, 8, "#90a4ae");
       maps.push({ id: "iglu", name: "Iglú", fondo, objeto });
     }
-
     return maps;
   }
 
   const PRESET_MAPS = buildPresetMaps();
+
+  function relationKey(a, b) {
+    return [a, b].sort().join("|");
+  }
+
+  function getRelation(a, b) {
+    return state.relations[relationKey(a, b)] || null;
+  }
+
+  function setRelation(a, b, type) {
+    if (!a || !b || a === b) return;
+    const key = relationKey(a, b);
+    if (!type) delete state.relations[key];
+    else state.relations[key] = type;
+    save();
+  }
+
+  function petById(id) {
+    return PET_TYPES.find((p) => p.id === id) || PET_TYPES[0];
+  }
 
   function readSharedSave() {
     try {
@@ -242,9 +268,7 @@
 
   function refreshFoodsFromShared() {
     const data = readSharedSave();
-    state.foods = (data.foods || [])
-      .filter((food) => food && !food.ai)
-      .map(toGameFood);
+    state.foods = (data.foods || []).filter((food) => food && !food.ai).map(toGameFood);
   }
 
   function migrateLocalFoodsIntoShared(localFoods) {
@@ -267,9 +291,11 @@
       const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("countryball-game-v1") || "{}");
       state.balls = Array.isArray(raw.balls) ? raw.balls : [];
       localFoods = Array.isArray(raw.foods) ? raw.foods : [];
+      state.relations = raw.relations && typeof raw.relations === "object" ? raw.relations : {};
     } catch (_err) {
       state.balls = [];
       localFoods = [];
+      state.relations = {};
     }
     migrateLocalFoodsIntoShared(localFoods);
     refreshFoodsFromShared();
@@ -281,6 +307,7 @@
       STORAGE_KEY,
       JSON.stringify({
         balls: state.balls,
+        relations: state.relations,
       })
     );
   }
@@ -298,6 +325,8 @@
     refreshFoodsFromShared();
     if (name === "library") renderLibrary();
     if (name === "setup") renderSetup();
+    if (name === "relations") renderRelations();
+    if (name === "zombieSetup") renderZombieSetup();
     if (name === "createBall") {
       clearFlagCanvas(true);
       updateFlagPreview();
@@ -315,8 +344,7 @@
   }
 
   function likesFood(ball, food) {
-    const h = hashStr(ball.id + "|" + food.id);
-    return h % 100 < 62;
+    return hashStr(ball.id + "|" + food.id) % 100 < 62;
   }
 
   function moodFor(reactions) {
@@ -324,7 +352,7 @@
     return reactions[reactions.length - 1].liked ? "encantado" : "disgustado";
   }
 
-  /* ---------- Flag creator ---------- */
+  /* ---------- Flag ---------- */
   const flagCanvas = $("flagCanvas");
   const flagCtx = flagCanvas.getContext("2d");
   const previewCanvas = $("flagPreview");
@@ -427,12 +455,7 @@
       alert("Poné un nombre para el countryball.");
       return;
     }
-    state.balls.push({
-      id: uid(),
-      name,
-      image: bakeCountryballImage(),
-      createdAt: Date.now(),
-    });
+    state.balls.push({ id: uid(), name, image: bakeCountryballImage(), createdAt: Date.now() });
     save();
     $("ballName").value = "";
     clearFlagCanvas(true);
@@ -465,12 +488,66 @@
     alert('"' + name + '" guardada. También aparece en Comidas/Bebidas del administrador.');
   }
 
+  /* ---------- Relations ---------- */
+  function fillRelationSelects() {
+    ["relA", "relB"].forEach((id) => {
+      const sel = $(id);
+      const prev = sel.value;
+      sel.innerHTML = "";
+      state.balls.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = b.name;
+        sel.appendChild(opt);
+      });
+      if (prev && state.balls.some((b) => b.id === prev)) sel.value = prev;
+    });
+  }
+
+  function ballName(id) {
+    const b = state.balls.find((x) => x.id === id);
+    return b ? b.name : id;
+  }
+
+  function renderRelations() {
+    fillRelationSelects();
+    const list = $("relationsList");
+    list.innerHTML = "";
+    const entries = Object.keys(state.relations);
+    if (!entries.length) {
+      list.innerHTML = "<li class='hint'>Todavía no hay amistades ni enemistades.</li>";
+      return;
+    }
+    entries.forEach((key) => {
+      const [a, b] = key.split("|");
+      const type = state.relations[key];
+      const li = document.createElement("li");
+      li.className = "asset-item";
+      li.innerHTML =
+        '<div class="meta-col"><strong></strong><span class="relation-pill"></span></div>';
+      li.querySelector("strong").textContent = ballName(a) + " ↔ " + ballName(b);
+      const pill = li.querySelector(".relation-pill");
+      pill.textContent = type === "friend" ? "Amistad" : "Enemistad";
+      pill.classList.add(type === "friend" ? "friend" : "enemy");
+      const del = document.createElement("button");
+      del.className = "btn danger";
+      del.textContent = "Quitar";
+      del.onclick = () => {
+        delete state.relations[key];
+        save();
+        renderRelations();
+      };
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
+  /* ---------- Library / Setup ---------- */
   function renderLibrary() {
     const balls = $("listBalls");
     const foods = $("listFoods");
     balls.innerHTML = "";
     foods.innerHTML = "";
-
     if (!state.balls.length) balls.innerHTML = "<li class='hint'>Todavía no hay countryballs.</li>";
     state.balls.forEach((b) => {
       const li = document.createElement("li");
@@ -483,16 +560,18 @@
       del.textContent = "Borrar";
       del.onclick = () => {
         state.balls = state.balls.filter((x) => x.id !== b.id);
+        Object.keys(state.relations).forEach((key) => {
+          if (key.split("|").includes(b.id)) delete state.relations[key];
+        });
         save();
         renderLibrary();
       };
       li.appendChild(del);
       balls.appendChild(li);
     });
-
     refreshFoodsFromShared();
     if (!state.foods.length) {
-      foods.innerHTML = "<li class='hint'>Todavía no hay comidas/bebidas. Creá en este juego o en el taller del administrador.</li>";
+      foods.innerHTML = "<li class='hint'>Todavía no hay comidas/bebidas.</li>";
     }
     state.foods.forEach((f) => {
       const li = document.createElement("li");
@@ -513,20 +592,46 @@
     });
   }
 
-  function slotLabel(index, total) {
+  function slotLabel(index) {
     if (index < 10) return String(index);
     if (index < 20) return "Shift+" + String(index - 10);
     return "—";
   }
 
   function controlHint(count) {
-    if (count <= 5) {
-      return "WASD mueve · Z cambia de countryball · 0-9 también cambian · Click inspecciona";
+    if (count <= 5) return "WASD mueve · Z cambia · 0-9 también · mascotas solas · Click inspecciona";
+    if (count <= 10) return "WASD mueve · Z no funciona (>5) · Usá 0-9 · mascotas solas";
+    return "WASD mueve · Z no funciona · 0-9 y Shift+0-9 · mascotas solas";
+  }
+
+  function renderSetupPets() {
+    const wrap = $("setupPets");
+    wrap.innerHTML = "";
+    const selected = state.balls.filter((b) => state.setupSelected.has(b.id));
+    if (!selected.length) {
+      wrap.innerHTML = "<p class='hint'>Elegí countryballs arriba para asignarles mascota.</p>";
+      return;
     }
-    if (count <= 10) {
-      return "WASD mueve · Z no funciona con más de 5 · Usá 0-9 para cambiar · Click inspecciona";
-    }
-    return "WASD mueve · Z no funciona · 0-9 y Shift+0-9 cambian · Click inspecciona";
+    selected.forEach((b) => {
+      const row = document.createElement("div");
+      row.className = "pet-row";
+      row.innerHTML = "<img alt='' /><strong></strong>";
+      row.querySelector("img").src = b.image;
+      row.querySelector("strong").textContent = b.name;
+      const sel = document.createElement("select");
+      PET_TYPES.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.emoji ? p.emoji + " " + p.name : p.name;
+        sel.appendChild(opt);
+      });
+      sel.value = state.petChoices[b.id] || "none";
+      sel.onchange = () => {
+        state.petChoices[b.id] = sel.value;
+      };
+      row.appendChild(sel);
+      wrap.appendChild(row);
+    });
   }
 
   function renderSetup() {
@@ -538,11 +643,11 @@
       opt.textContent = m.name;
       mapSel.appendChild(opt);
     });
-
     const wrap = $("setupBalls");
     wrap.innerHTML = "";
     if (!state.balls.length) {
       wrap.innerHTML = "<p class='hint'>Creá al menos un countryball.</p>";
+      $("setupPets").innerHTML = "";
       return;
     }
     state.balls.forEach((b) => {
@@ -553,8 +658,10 @@
       card.querySelector("img").src = b.image;
       card.querySelector("strong").textContent = b.name;
       card.onclick = () => {
-        if (state.setupSelected.has(b.id)) state.setupSelected.delete(b.id);
-        else if (state.setupSelected.size >= MAX_BALLS) {
+        if (state.setupSelected.has(b.id)) {
+          state.setupSelected.delete(b.id);
+          delete state.petChoices[b.id];
+        } else if (state.setupSelected.size >= MAX_BALLS) {
           alert("Máximo " + MAX_BALLS + " countryballs por partida.");
           return;
         } else state.setupSelected.add(b.id);
@@ -562,6 +669,7 @@
       };
       wrap.appendChild(card);
     });
+    renderSetupPets();
   }
 
   function getImage(src) {
@@ -591,11 +699,9 @@
 
   function cycleWithZ() {
     const alive = aliveActors();
-    if (alive.length > 5) return;
-    if (!alive.length) return;
+    if (alive.length > 5 || !alive.length) return;
     const idx = alive.findIndex((a) => a.id === state.play.selectedId);
-    const next = alive[(idx + 1) % alive.length];
-    state.play.selectedId = next.id;
+    state.play.selectedId = alive[(idx + 1) % alive.length].id;
     renderInspect();
     updatePlayMeta();
   }
@@ -610,7 +716,7 @@
       " · " +
       alive.length +
       " vivos · control: " +
-      (sel ? sel.name + " [" + slotLabel(idx, alive.length) + "]" : "ninguno");
+      (sel ? sel.name + " [" + slotLabel(idx) + "]" : "ninguno");
     $("playHint").textContent = controlHint(alive.length);
   }
 
@@ -647,7 +753,6 @@
       return;
     }
     const mode = (document.querySelector('input[name="playMode"]:checked') || {}).value || "vivir";
-
     const actors = selected.map((b, i) => ({
       id: b.id,
       name: b.name,
@@ -656,12 +761,28 @@
       y: 70 + Math.floor(i / 8) * 70,
       reactions: [],
       alive: true,
+      petId: state.petChoices[b.id] || "none",
     }));
+    const pets = [];
+    actors.forEach((a) => {
+      const pet = petById(a.petId);
+      if (!pet || pet.id === "none") return;
+      pets.push({
+        id: "pet-" + a.id,
+        ownerId: a.id,
+        name: pet.name,
+        emoji: pet.emoji,
+        x: a.x + 28,
+        y: a.y + 18,
+        angle: Math.random() * Math.PI * 2,
+      });
+    });
 
     state.play = {
       map,
       mode,
       actors,
+      pets,
       selectedId: actors[0].id,
       hunter: null,
       zombieBank: [],
@@ -693,9 +814,12 @@
     body.hidden = false;
     const alive = aliveActors();
     const idx = alive.findIndex((a) => a.id === actor.id);
+    const pet = petById(actor.petId);
     $("inspectImg").src = actor.image;
     $("inspectName").textContent = actor.name;
-    $("inspectSlot").textContent = "Tecla: " + slotLabel(idx, alive.length);
+    $("inspectSlot").textContent = "Tecla: " + slotLabel(idx);
+    $("inspectPet").textContent =
+      "Mascota: " + (pet.id === "none" ? "ninguna" : pet.emoji + " " + pet.name + " (se controla sola)");
     $("inspectMood").textContent = "Estado: " + moodFor(actor.reactions);
     const likes = actor.reactions.filter((r) => r.liked).slice(-3).map((r) => r.name);
     const dislikes = actor.reactions.filter((r) => !r.liked).slice(-3).map((r) => r.name);
@@ -777,12 +901,7 @@
       alert("No quedan countryballs.");
       return;
     }
-    state.play.hunter = {
-      kind: "generic",
-      x: 40,
-      y: 40,
-      speed: 95,
-    };
+    state.play.hunter = { kind: "generic", x: 40, y: 40, speed: 95 };
   }
 
   function spawnZombieCountry() {
@@ -814,11 +933,8 @@
 
   function eatVictim(victim) {
     victim.alive = false;
-    state.play.zombieBank.push({
-      id: victim.id,
-      name: victim.name,
-      image: victim.image,
-    });
+    state.play.pets = state.play.pets.filter((p) => p.ownerId !== victim.id);
+    state.play.zombieBank.push({ id: victim.id, name: victim.name, image: victim.image });
     state.play.hunter = null;
     if (state.play.selectedId === victim.id) {
       const alive = aliveActors();
@@ -827,6 +943,69 @@
     refreshZombieCountryUi();
     renderInspect();
     updatePlayMeta();
+  }
+
+  function updatePets(dt) {
+    const p = state.play;
+    if (!p) return;
+    p.pets.forEach((pet) => {
+      const owner = p.actors.find((a) => a.id === pet.ownerId && a.alive);
+      if (!owner) return;
+      pet.angle += dt * 1.4;
+      const orbitX = owner.x + Math.cos(pet.angle) * 34;
+      const orbitY = owner.y + Math.sin(pet.angle) * 28;
+      let tx = orbitX;
+      let ty = orbitY;
+      if (p.hunter) {
+        const dHunt = Math.hypot(p.hunter.x - owner.x, p.hunter.y - owner.y);
+        if (dHunt < 160) {
+          tx = p.hunter.x;
+          ty = p.hunter.y;
+        }
+      }
+      const dx = tx - pet.x;
+      const dy = ty - pet.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const speed = p.hunter && Math.hypot(p.hunter.x - owner.x, p.hunter.y - owner.y) < 160 ? 190 : 120;
+      pet.x += (dx / dist) * speed * dt;
+      pet.y += (dy / dist) * speed * dt;
+      if (p.hunter && Math.hypot(p.hunter.x - pet.x, p.hunter.y - pet.y) < PET_R + 18) {
+        const ang = Math.atan2(p.hunter.y - pet.y, p.hunter.x - pet.x);
+        p.hunter.x += Math.cos(ang) * 90 * dt;
+        p.hunter.y += Math.sin(ang) * 90 * dt;
+        if (Math.hypot(p.hunter.x - pet.x, p.hunter.y - pet.y) < PET_R + 10) {
+          p.hunter = null;
+        }
+      }
+    });
+  }
+
+  function applyRelations(dt) {
+    const alive = aliveActors();
+    for (let i = 0; i < alive.length; i++) {
+      for (let j = i + 1; j < alive.length; j++) {
+        const a = alive[i];
+        const b = alive[j];
+        const rel = getRelation(a.id, b.id);
+        if (!rel) continue;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = rel === "friend" ? 28 : -36;
+        if (rel === "friend" && dist < 70) continue;
+        if (rel === "enemy" && dist > 170) continue;
+        const fx = (dx / dist) * force * dt;
+        const fy = (dy / dist) * force * dt;
+        a.x += fx;
+        a.y += fy;
+        b.x -= fx;
+        b.y -= fy;
+        a.x = Math.max(BALL_R, Math.min(playCanvas.width - BALL_R, a.x));
+        a.y = Math.max(BALL_R, Math.min(playCanvas.height - BALL_R, a.y));
+        b.x = Math.max(BALL_R, Math.min(playCanvas.width - BALL_R, b.x));
+        b.y = Math.max(BALL_R, Math.min(playCanvas.height - BALL_R, b.y));
+      }
+    }
   }
 
   function tick(ts) {
@@ -852,6 +1031,9 @@
         actor.y = Math.max(BALL_R, Math.min(playCanvas.height - BALL_R, actor.y));
       }
     }
+
+    applyRelations(dt);
+    updatePets(dt);
 
     const hunter = state.play.hunter;
     if (hunter) {
@@ -900,10 +1082,6 @@
         playCtx.strokeStyle = "#1b5e20";
         playCtx.lineWidth = 4;
         playCtx.stroke();
-        playCtx.fillStyle = "#1b5e20";
-        playCtx.font = "12px Trebuchet MS, sans-serif";
-        playCtx.textAlign = "center";
-        playCtx.fillText(h.ref.name + " zombie", h.x, h.y + BALL_R + 14);
       } else {
         playCtx.beginPath();
         playCtx.fillStyle = "#3f7a3a";
@@ -912,13 +1090,22 @@
         playCtx.strokeStyle = "#111";
         playCtx.lineWidth = 2;
         playCtx.stroke();
-        playCtx.fillStyle = "#c8ffc8";
-        playCtx.beginPath();
-        playCtx.arc(h.x - 5, h.y - 3, 2.5, 0, Math.PI * 2);
-        playCtx.arc(h.x + 5, h.y - 3, 2.5, 0, Math.PI * 2);
-        playCtx.fill();
       }
     }
+
+    p.pets.forEach((pet) => {
+      playCtx.beginPath();
+      playCtx.fillStyle = "#fff8e1";
+      playCtx.arc(pet.x, pet.y, PET_R, 0, Math.PI * 2);
+      playCtx.fill();
+      playCtx.strokeStyle = "#111";
+      playCtx.lineWidth = 2;
+      playCtx.stroke();
+      playCtx.font = "16px sans-serif";
+      playCtx.textAlign = "center";
+      playCtx.textBaseline = "middle";
+      playCtx.fillText(pet.emoji, pet.x, pet.y + 1);
+    });
 
     const alive = aliveActors();
     alive.forEach((a, index) => {
@@ -948,13 +1135,198 @@
       playCtx.fillStyle = "#111";
       playCtx.font = "12px Trebuchet MS, sans-serif";
       playCtx.textAlign = "center";
-      playCtx.fillText(a.name + " [" + slotLabel(index, alive.length) + "]", a.x, a.y + BALL_R + 14);
+      playCtx.fillText(a.name + " [" + slotLabel(index) + "]", a.x, a.y + BALL_R + 14);
     });
   }
 
   function exitPlay() {
     state.play = null;
     show("setup");
+  }
+
+  /* ---------- Zombie Video ---------- */
+  function renderZombieSetup() {
+    const wrap = $("zombieCast");
+    wrap.innerHTML = "";
+    if (!state.balls.length) {
+      wrap.innerHTML = "<p class='hint'>Creá countryballs primero.</p>";
+      return;
+    }
+    state.balls.forEach((b) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pick-card" + (state.zombieCast.has(b.id) ? " selected" : "");
+      card.innerHTML = "<img alt='' /><strong></strong>";
+      card.querySelector("img").src = b.image;
+      card.querySelector("strong").textContent = b.name;
+      card.onclick = () => {
+        if (state.zombieCast.has(b.id)) state.zombieCast.delete(b.id);
+        else state.zombieCast.add(b.id);
+        renderZombieSetup();
+      };
+      wrap.appendChild(card);
+    });
+  }
+
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+
+  function videoLine(cast, phase) {
+    const a = pick(cast);
+    const others = cast.filter((c) => c.id !== a.id);
+    const b = others.length ? pick(others) : a;
+    const rel = getRelation(a.id, b.id);
+    const lines = {
+      intro: [
+        a.name + ": ¿Alguien más escuchó ese ruido?",
+        a.name + ": Tenemos que salir de acá vivos.",
+        a.name + ": No me gusta este lugar. Para nada.",
+      ],
+      panic: [
+        a.name + ": ¡Hay algo en la puerta!",
+        a.name + ": Corran. Ahora.",
+        a.name + ": Si nos quedamos quietos, estamos fritos.",
+      ],
+      discuss:
+        rel === "friend"
+          ? [
+              a.name + ": " + b.name + ", yo te creo. Vamos juntos.",
+              a.name + ": Con " + b.name + " tenemos chance.",
+              b.name + ": Gracias, " + a.name + ". No te dejo atrás.",
+            ]
+          : rel === "enemy"
+            ? [
+                a.name + ": Yo no confío en " + b.name + ".",
+                a.name + ": " + b.name + " nos va a hundir.",
+                b.name + ": Callate, " + a.name + ". Vos sos el problema.",
+              ]
+            : [
+                a.name + ": " + b.name + ", ¿vos viste la salida?",
+                a.name + ": Alguien tiene un plan de verdad?",
+                b.name + ": Si discutimos más, el zombie nos agarra.",
+              ],
+      escape: [
+        a.name + ": La ventana. Por la ventana.",
+        a.name + ": Yo agarro la llave. Cubranme.",
+        a.name + ": Quien se quede, se queda. Yo me voy.",
+      ],
+    };
+    return pick(lines[phase] || lines.discuss);
+  }
+
+  function appendChat(text) {
+    const log = $("zombieChat");
+    const line = document.createElement("div");
+    line.className = "chat-line";
+    const strong = document.createElement("strong");
+    const parts = text.split(": ");
+    if (parts.length > 1) {
+      strong.textContent = parts.shift();
+      line.appendChild(strong);
+      line.appendChild(document.createTextNode(": " + parts.join(": ")));
+    } else {
+      line.textContent = text;
+    }
+    log.appendChild(line);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function renderVideoCast(cast) {
+    const wrap = $("zombieVideoCast");
+    wrap.innerHTML = "";
+    cast.forEach((c) => {
+      const chip = document.createElement("div");
+      chip.className = "cast-chip";
+      chip.innerHTML = "<img alt='' /><span></span>";
+      chip.querySelector("img").src = c.image;
+      chip.querySelector("span").textContent = c.name;
+      wrap.appendChild(chip);
+    });
+  }
+
+  function openDecide() {
+    if (!state.video || state.video.deciding) return;
+    state.video.deciding = true;
+    if (state.video.timer) clearInterval(state.video.timer);
+    $("zombiePhase").textContent = "Fase: decidir sobrevivientes";
+    $("btnSkipToDecide").hidden = true;
+    $("zombieDecideWrap").hidden = false;
+    state.zombieSurvivors = new Set();
+    const wrap = $("zombieSurvivors");
+    wrap.innerHTML = "";
+    state.video.cast.forEach((c) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "pick-card";
+      card.innerHTML = "<img alt='' /><strong></strong>";
+      card.querySelector("img").src = c.image;
+      card.querySelector("strong").textContent = c.name;
+      card.onclick = () => {
+        if (state.zombieSurvivors.has(c.id)) state.zombieSurvivors.delete(c.id);
+        else state.zombieSurvivors.add(c.id);
+        card.classList.toggle("selected", state.zombieSurvivors.has(c.id));
+      };
+      wrap.appendChild(card);
+    });
+    appendChat("Narrador: El escape terminó de discutirse. Vos elegís quién sobrevive.");
+  }
+
+  function startZombieVideo() {
+    const cast = state.balls.filter((b) => state.zombieCast.has(b.id));
+    if (cast.length < 2) {
+      alert("Elegí al menos 2 countryballs para el elenco.");
+      return;
+    }
+    state.video = {
+      cast,
+      phase: "intro",
+      lines: 0,
+      deciding: false,
+      timer: null,
+    };
+    $("zombieChat").innerHTML = "";
+    $("zombieResult").textContent = "";
+    $("zombieDecideWrap").hidden = true;
+    $("btnSkipToDecide").hidden = false;
+    renderVideoCast(cast);
+    $("zombiePhase").textContent = "Fase: intro";
+    show("zombieVideo");
+    appendChat("Narrador: Empieza el escape. Nadie te pide que actúes... todavía.");
+    state.video.timer = setInterval(() => {
+      if (!state.video || state.video.deciding) return;
+      const order = ["intro", "panic", "discuss", "escape"];
+      const idx = order.indexOf(state.video.phase);
+      appendChat(videoLine(state.video.cast, state.video.phase));
+      state.video.lines += 1;
+      if (state.video.lines % 4 === 0 && idx < order.length - 1) {
+        state.video.phase = order[idx + 1];
+        $("zombiePhase").textContent = "Fase: " + state.video.phase;
+        appendChat("Narrador: Pasan a la fase " + state.video.phase + ".");
+      }
+      if (state.video.lines >= 16) openDecide();
+    }, 1800);
+  }
+
+  function confirmSurvivors() {
+    if (!state.video) return;
+    const picks = state.video.cast.filter((c) => state.zombieSurvivors.has(c.id));
+    if (!picks.length) {
+      alert("Elegí al menos un sobreviviente.");
+      return;
+    }
+    const names = picks.map((p) => p.name).join(", ");
+    $("zombieResult").textContent = "Sobreviviente(s): " + names + ".";
+    $("zombieResult").className = "reaction like";
+    appendChat("Narrador: Sobreviven " + names + ". Fin del video.");
+    $("btnConfirmSurvivors").disabled = true;
+  }
+
+  function exitZombieVideo() {
+    if (state.video && state.video.timer) clearInterval(state.video.timer);
+    state.video = null;
+    $("btnConfirmSurvivors").disabled = false;
+    show("zombieSetup");
   }
 
   function digitFromEvent(e) {
@@ -969,12 +1341,31 @@
     $("btnGoCreateBall").onclick = () => show("createBall");
     $("btnGoCreateFood").onclick = () => show("createFood");
     $("btnGoLibrary").onclick = () => show("library");
+    $("btnGoRelations").onclick = () => show("relations");
+    $("btnGoZombieVideo").onclick = () => show("zombieSetup");
     $("btnExitPlay").onclick = exitPlay;
     $("btnSaveBall").onclick = saveBall;
     $("btnSaveFood").onclick = saveFood;
     $("btnStartGame").onclick = startGame;
     $("btnSpawnZombie").onclick = spawnGenericZombie;
     $("btnSpawnZombieCountry").onclick = spawnZombieCountry;
+    $("btnStartZombieVideo").onclick = startZombieVideo;
+    $("btnExitZombieVideo").onclick = exitZombieVideo;
+    $("btnSkipToDecide").onclick = openDecide;
+    $("btnConfirmSurvivors").onclick = confirmSurvivors;
+
+    $("btnAddFriend").onclick = () => {
+      setRelation($("relA").value, $("relB").value, "friend");
+      renderRelations();
+    };
+    $("btnAddEnemy").onclick = () => {
+      setRelation($("relA").value, $("relB").value, "enemy");
+      renderRelations();
+    };
+    $("btnRemoveRelation").onclick = () => {
+      setRelation($("relA").value, $("relB").value, null);
+      renderRelations();
+    };
 
     window.addEventListener("storage", (e) => {
       if (e.key !== SHARED_FOOD_KEY && e.key !== SHARED_FOOD_BAK) return;
@@ -1034,21 +1425,17 @@
       if (!state.play || !screens.play.classList.contains("active")) return;
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
       state.play.keys[e.key] = true;
-
       if (e.key === "z" || e.key === "Z") {
         e.preventDefault();
         cycleWithZ();
         return;
       }
-
       const digit = digitFromEvent(e);
       if (digit === null) return;
       e.preventDefault();
-      const alive = aliveActors();
       if (e.shiftKey) {
-        if (alive.length > 10) selectByIndex(digit + 10);
+        if (aliveActors().length > 10) selectByIndex(digit + 10);
         return;
       }
       selectByIndex(digit);

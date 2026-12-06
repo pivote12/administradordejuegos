@@ -251,6 +251,83 @@ input[type="color"] { height: 42px; padding: 4px; }
   margin-top: 4px;
 }
 
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.pets-setup {
+  display: grid;
+  gap: 8px;
+}
+.pet-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.18);
+  border: 1px solid var(--line);
+}
+.pet-row img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px solid #111;
+}
+.pet-row select { max-width: 220px; }
+.relation-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  margin-left: 6px;
+}
+.relation-pill.friend { background: rgba(62, 207, 142, 0.25); color: #b8ffe0; }
+.relation-pill.enemy { background: rgba(239, 91, 91, 0.25); color: #ffc9c9; }
+.video-panel { align-self: stretch; }
+.video-cast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.video-cast .cast-chip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,0.22);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+.video-cast img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #111;
+}
+.chat-log {
+  min-height: 280px;
+  max-height: 420px;
+  overflow: auto;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-line {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.05);
+}
+.chat-line strong { color: var(--accent); }
+.video-actions { margin-top: 16px; }
 .mode-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -315,7 +392,8 @@ input[type="color"] { height: 42px; padding: 4px; }
   .library-grid,
   .library-grid.two,
   .play-layout,
-  .mode-row {
+  .mode-row,
+  .row-2 {
     grid-template-columns: 1fr;
   }
   .inspect-panel { min-height: auto; }
