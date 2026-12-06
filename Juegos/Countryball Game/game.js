@@ -1309,18 +1309,22 @@
   }
 
   function buildVideoScene(cast, map, survivorIds) {
-    const actors = cast.map((c, i) => ({
-      id: c.id,
-      name: c.name,
-      image: c.image,
-      img: getImage(c.image),
-      x: 80 + (i % 6) * 120,
-      y: 90 + Math.floor(i / 6) * 100,
-      alive: true,
-      survivor: survivorIds.has(c.id),
-      baseX: 80 + (i % 6) * 120,
-      baseY: 90 + Math.floor(i / 6) * 100,
-    }));
+    const actors = cast.map((c, i) => {
+      const ang = (i / Math.max(1, cast.length)) * Math.PI * 2;
+      return {
+        id: c.id,
+        name: c.name,
+        image: c.image,
+        img: getImage(c.image),
+        x: VIDEO_W * 0.35 + Math.cos(ang) * 70,
+        y: VIDEO_H * 0.45 + Math.sin(ang) * 50,
+        vx: Math.cos(ang + 1.2) * 28,
+        vy: Math.sin(ang + 0.7) * 22,
+        alive: true,
+        survivor: survivorIds.has(c.id),
+        panic: 0,
+      };
+    });
     return {
       map,
       mapName: map.name,
@@ -1330,106 +1334,237 @@
       phase: "intro",
       t: 0,
       survivorIds,
+      nextSubtitleAt: 12,
+      camX: 0,
+      camY: 0,
+      nextZombieAt: 25,
     };
+  }
+
+  function clampActor(a, w, h) {
+    const m = 36;
+    if (a.x < m) {
+      a.x = m;
+      a.vx = Math.abs(a.vx);
+    }
+    if (a.x > w - m) {
+      a.x = w - m;
+      a.vx = -Math.abs(a.vx);
+    }
+    if (a.y < 70) {
+      a.y = 70;
+      a.vy = Math.abs(a.vy);
+    }
+    if (a.y > h - 90) {
+      a.y = h - 90;
+      a.vy = -Math.abs(a.vy);
+    }
   }
 
   function simulateVideoScene(scene, t, dt) {
     scene.t = t;
+    const prevPhase = scene.phase;
     scene.phase = phaseAt(t);
+    if (scene.phase !== prevPhase) {
+      scene.subtitle =
+        "Narrador: La situación en " + scene.mapName + " pasa a " + scene.phase + ".";
+      scene.nextSubtitleAt = t + 10;
+    }
+
     const w = VIDEO_W;
     const h = VIDEO_H;
+    const living = () => scene.actors.filter((a) => a.alive);
+
+    // Movimiento continuo (estilo animación countryball): velocidad suave, sin teleports
     scene.actors.forEach((a, i) => {
       if (!a.alive) return;
-      const wander = seeded(i * 17 + Math.floor(t / 2));
-      const ang = wander * Math.PI * 2 + t * (0.15 + seeded(i + 3) * 0.2);
-      const rad = 40 + seeded(i * 9) * 70;
-      a.x = a.baseX + Math.cos(ang) * rad;
-      a.y = a.baseY + Math.sin(ang * 0.9) * (rad * 0.55);
-      a.x = Math.max(30, Math.min(w - 30, a.x));
-      a.y = Math.max(40, Math.min(h - 50, a.y));
+      let ax = 0;
+      let ay = 0;
+
+      // Deambular suave
+      const wobble = 0.35 + seeded(i * 9.1) * 0.45;
+      ax += Math.cos(t * wobble + i) * 18;
+      ay += Math.sin(t * wobble * 0.85 + i * 1.3) * 14;
+
+      // Huir de zombies cercanos
+      scene.zombies.forEach((z) => {
+        const dx = a.x - z.x;
+        const dy = a.y - z.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (d < 180) {
+          const force = (180 - d) * 1.8;
+          ax += (dx / d) * force;
+          ay += (dy / d) * force;
+          a.panic = Math.min(1, a.panic + dt * 0.4);
+        }
+      });
+      a.panic = Math.max(0, a.panic - dt * 0.08);
+
+      // Amigos se acercan / enemigos se alejan (continuo)
+      living().forEach((b) => {
+        if (b.id === a.id) return;
+        const rel = getRelation(a.id, b.id);
+        if (!rel) return;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (rel === "friend" && d > 90) {
+          ax += (dx / d) * 22;
+          ay += (dy / d) * 22;
+        } else if (rel === "enemy" && d < 140) {
+          ax -= (dx / d) * 30;
+          ay -= (dy / d) * 30;
+        }
+      });
+
+      // En escape, sobrevivientes van hacia la salida (derecha)
+      if (scene.phase === "escape" && a.survivor) {
+        ax += 40;
+        ay += Math.sin(t + i) * 8;
+      }
+
+      a.vx += ax * dt;
+      a.vy += ay * dt;
+      const maxSp = 55 + a.panic * 45;
+      const sp = Math.hypot(a.vx, a.vy) || 1;
+      if (sp > maxSp) {
+        a.vx = (a.vx / sp) * maxSp;
+        a.vy = (a.vy / sp) * maxSp;
+      }
+      a.vx *= 0.985;
+      a.vy *= 0.985;
+      a.x += a.vx * dt;
+      a.y += a.vy * dt;
+      clampActor(a, w, h);
     });
 
-    const wantZombies = 1 + Math.floor(t / 120);
-    while (scene.zombies.length < wantZombies) {
-      const n = scene.zombies.length;
+    // Zombies entran desde los bordes, sin saltar al centro
+    if (t >= scene.nextZombieAt && scene.zombies.length < 10) {
+      const side = Math.floor(seeded(scene.zombies.length * 3.3 + t * 0.01) * 4);
+      let zx = 20;
+      let zy = h / 2;
+      if (side === 0) {
+        zx = 20;
+        zy = 80 + seeded(t) * (h - 160);
+      } else if (side === 1) {
+        zx = w - 20;
+        zy = 80 + seeded(t + 1) * (h - 160);
+      } else if (side === 2) {
+        zx = 40 + seeded(t + 2) * (w - 80);
+        zy = 70;
+      } else {
+        zx = 40 + seeded(t + 3) * (w - 80);
+        zy = h - 90;
+      }
       scene.zombies.push({
-        x: seeded(n * 5 + 1) * w,
-        y: seeded(n * 8 + 2) * h,
-        speed: 35 + seeded(n + 4) * 40,
-        id: n,
+        x: zx,
+        y: zy,
+        vx: 0,
+        vy: 0,
+        speed: 32 + seeded(scene.zombies.length + 4) * 28,
+        id: scene.zombies.length,
       });
+      scene.nextZombieAt = t + 35 + seeded(scene.zombies.length) * 25;
+      if (scene.zombies.length === 1 || scene.zombies.length % 3 === 0) {
+        scene.subtitle = "¡Un zombie entra a " + scene.mapName + "!";
+        scene.nextSubtitleAt = t + 8;
+      }
     }
-    scene.zombies.forEach((z, zi) => {
-      const living = scene.actors.filter((a) => a.alive);
-      if (!living.length) return;
-      let target = living[0];
+
+    scene.zombies.forEach((z) => {
+      const prey = living();
+      if (!prey.length) return;
+      let target = prey[0];
       let best = Infinity;
-      living.forEach((a) => {
-        const d = Math.hypot(a.x - z.x, a.y - z.y);
+      prey.forEach((a) => {
+        // Prefieren no-sobrevivientes si hay
+        const bias = a.survivor ? 40 : 0;
+        const d = Math.hypot(a.x - z.x, a.y - z.y) + bias;
         if (d < best) {
           best = d;
           target = a;
         }
       });
       const ang = Math.atan2(target.y - z.y, target.x - z.x);
-      z.x += Math.cos(ang) * z.speed * dt;
-      z.y += Math.sin(ang) * z.speed * dt;
-      // Solo pueden "caer" los que NO son sobrevivientes elegidos
-      if (
-        best < 28 &&
-        t > 200 + zi * 40 &&
-        !target.survivor &&
-        seeded(Math.floor(t) + zi * 13) > 0.985
-      ) {
+      z.vx += Math.cos(ang) * z.speed * dt * 1.6;
+      z.vy += Math.sin(ang) * z.speed * dt * 1.6;
+      const zsp = Math.hypot(z.vx, z.vy) || 1;
+      if (zsp > z.speed) {
+        z.vx = (z.vx / zsp) * z.speed;
+        z.vy = (z.vy / zsp) * z.speed;
+      }
+      z.x += z.vx * dt;
+      z.y += z.vy * dt;
+
+      const realDist = Math.hypot(target.x - z.x, target.y - z.y);
+      if (realDist < 30 && t > 90 && !target.survivor) {
         target.alive = false;
+        target.vx = 0;
+        target.vy = 0;
         scene.subtitle = target.name + " fue alcanzado por un zombie.";
+        scene.nextSubtitleAt = t + 10;
       }
     });
 
-    if (Math.floor(t) !== Math.floor(t - dt) && Math.floor(t) % 18 === 0) {
-      scene.subtitle = videoLineFor(scene.actors, scene.phase, Math.floor(t), scene.mapName);
+    // Diálogo periódico sin cambiar de "escena"
+    if (t >= scene.nextSubtitleAt) {
+      scene.subtitle = videoLineFor(living().length ? living() : scene.actors, scene.phase, Math.floor(t), scene.mapName);
+      scene.nextSubtitleAt = t + 14 + seeded(t) * 10;
     }
 
-    if (t >= VIDEO_SECONDS - 8) {
+    // Final continuo: no-sobrevivientes se apagan suave; sobrevivientes siguen vivos
+    if (t >= VIDEO_SECONDS - 20) {
       const names = scene.actors.filter((a) => a.survivor).map((a) => a.name).join(", ");
       scene.subtitle = "Sobreviven: " + names;
       scene.actors.forEach((a) => {
-        if (!a.survivor) a.alive = false;
-        else a.alive = true;
+        if (!a.survivor && a.alive && t >= VIDEO_SECONDS - 12) {
+          a.alive = false;
+        }
       });
+    }
+
+    // Cámara suave siguiendo al grupo (sin cortes)
+    const aliveNow = living();
+    if (aliveNow.length) {
+      let cx = 0;
+      let cy = 0;
+      aliveNow.forEach((a) => {
+        cx += a.x;
+        cy += a.y;
+      });
+      cx /= aliveNow.length;
+      cy /= aliveNow.length;
+      const targetCamX = (cx - w / 2) * 0.08;
+      const targetCamY = (cy - h / 2) * 0.08;
+      scene.camX += (targetCamX - scene.camX) * Math.min(1, dt * 1.5);
+      scene.camY += (targetCamY - scene.camY) * Math.min(1, dt * 1.5);
     }
   }
 
   function drawVideoFrame(ctx, scene) {
+    ctx.save();
+    ctx.translate(-(scene.camX || 0), -(scene.camY || 0));
     drawMapGrid(ctx, scene.map, VIDEO_W, VIDEO_H);
-    ctx.fillStyle = "rgba(0,0,0,0.35)";
-    ctx.fillRect(0, 0, VIDEO_W, 54);
-    ctx.fillRect(0, VIDEO_H - 78, VIDEO_W, 78);
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold 22px Trebuchet MS, sans-serif";
-    ctx.textAlign = "left";
-    ctx.fillText("Lugar: " + scene.mapName, 16, 28);
-    ctx.fillText("Fase: " + scene.phase + " · EN VIVO", 16, 48);
-    ctx.textAlign = "right";
-    ctx.fillText(formatClock(scene.t) + " / 15:00", VIDEO_W - 16, 34);
 
     scene.zombies.forEach((z) => {
+      const zx = z.x;
+      const zy = z.y;
       ctx.beginPath();
       ctx.fillStyle = "#2e7d32";
-      ctx.arc(z.x, z.y, 16, 0, Math.PI * 2);
+      ctx.arc(zx, zy, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = "#111";
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = "#c8ffc8";
       ctx.beginPath();
-      ctx.arc(z.x - 5, z.y - 3, 2.5, 0, Math.PI * 2);
-      ctx.arc(z.x + 5, z.y - 3, 2.5, 0, Math.PI * 2);
+      ctx.arc(zx - 5, zy - 3, 2.5, 0, Math.PI * 2);
+      ctx.arc(zx + 5, zy - 3, 2.5, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "#111";
       ctx.font = "11px Trebuchet MS, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Zombie", z.x, z.y + 28);
+      ctx.fillText("Zombie", zx, zy + 28);
     });
 
     scene.actors.forEach((a) => {
@@ -1461,6 +1596,18 @@
       ctx.textAlign = "center";
       ctx.fillText(a.name + (a.survivor ? " ★" : ""), a.x, a.y + 40);
     });
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(0,0,0,0.35)";
+    ctx.fillRect(0, 0, VIDEO_W, 54);
+    ctx.fillRect(0, VIDEO_H - 78, VIDEO_W, 78);
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 22px Trebuchet MS, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Lugar: " + scene.mapName, 16, 28);
+    ctx.fillText("Fase: " + scene.phase + " · plano continuo", 16, 48);
+    ctx.textAlign = "right";
+    ctx.fillText(formatClock(scene.t) + " / 15:00", VIDEO_W - 16, 34);
 
     ctx.fillStyle = "#fff";
     ctx.font = "18px Trebuchet MS, sans-serif";
