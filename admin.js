@@ -1030,7 +1030,7 @@ const FALLBACK_GAMES = [
   {
     id: "countryball-game",
     name: "Countryball Game",
-    description: "Creá countryballs con bandera, mapas con bloques, comidas y jugá Vivir en el lugar o Apocalipsis zombie.",
+    description: "Creá countryballs y comidas, elegí mapas fijos y jugá Vivir en el lugar o Apocalipsis zombie.",
     folder: "Countryball Game",
     icon: "⚪",
     tags: ["countryball", "mapa", "creator", "zombie"],
@@ -1238,7 +1238,7 @@ async function loadGames() {
     if (location.protocol === "file:") {
       throw new Error("file-protocol");
     }
-    const response = await fetch("games.json?v=menu51", { cache: "no-store" });
+    const response = await fetch("games.json?v=menu52", { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo leer games.json");
     const data = await response.json();
     allGames = (data.games || [])

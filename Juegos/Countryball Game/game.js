@@ -1,20 +1,17 @@
 (() => {
   "use strict";
 
-  const STORAGE_KEY = "countryball-game-v1";
+  const STORAGE_KEY = "countryball-game-v2";
   const MAP_COLS = 20;
   const MAP_ROWS = 12;
-  const TILE = 32;
   const BALL_R = 22;
+  const MAX_BALLS = 20;
 
   const state = {
     balls: [],
-    maps: [],
     foods: [],
     flagDrawing: false,
     flagErase: false,
-    mapPainting: false,
-    mapErase: false,
     setupSelected: new Set(),
     play: null,
     images: new Map(),
@@ -24,7 +21,6 @@
   const screens = {
     title: $("screenTitle"),
     createBall: $("screenCreateBall"),
-    createMap: $("screenCreateMap"),
     createFood: $("screenCreateFood"),
     library: $("screenLibrary"),
     setup: $("screenSetup"),
@@ -35,15 +31,130 @@
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   }
 
+  function emptyGrid(color) {
+    return Array.from({ length: MAP_ROWS }, () =>
+      Array.from({ length: MAP_COLS }, () => (color ? { color } : null))
+    );
+  }
+
+  function fillRect(grid, x0, y0, x1, y1, color) {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        if (y >= 0 && y < MAP_ROWS && x >= 0 && x < MAP_COLS) {
+          grid[y][x] = { color };
+        }
+      }
+    }
+  }
+
+  function buildPresetMaps() {
+    const maps = [];
+
+    // Casa
+    {
+      const fondo = emptyGrid("#d7ccc8");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 0, 0, 19, 11, "#efebe9");
+      fillRect(fondo, 2, 3, 17, 10, "#fff8e1");
+      fillRect(objeto, 2, 2, 17, 2, "#8d6e63");
+      fillRect(objeto, 8, 2, 11, 2, "#5d4037");
+      fillRect(objeto, 3, 5, 5, 7, "#90caf9");
+      fillRect(objeto, 14, 5, 16, 7, "#90caf9");
+      fillRect(objeto, 9, 7, 11, 10, "#a1887f");
+      maps.push({ id: "casa", name: "Casa", fondo, objeto });
+    }
+
+    // Pasto
+    {
+      const fondo = emptyGrid("#81c784");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 0, 0, 19, 4, "#81d4fa");
+      for (let i = 0; i < 18; i++) {
+        const x = (i * 3) % MAP_COLS;
+        const y = 5 + (i % 6);
+        objeto[y][x] = { color: "#2e7d32" };
+      }
+      fillRect(objeto, 14, 2, 16, 4, "#ffffff");
+      maps.push({ id: "pasto", name: "Pasto", fondo, objeto });
+    }
+
+    // Avión
+    {
+      const fondo = emptyGrid("#90caf9");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 0, 8, 19, 11, "#78909c");
+      fillRect(objeto, 4, 4, 15, 6, "#eceff1");
+      fillRect(objeto, 15, 5, 17, 5, "#cfd8dc");
+      fillRect(objeto, 7, 3, 8, 3, "#b0bec5");
+      fillRect(objeto, 7, 7, 8, 7, "#b0bec5");
+      fillRect(objeto, 5, 5, 6, 5, "#42a5f5");
+      fillRect(objeto, 9, 5, 10, 5, "#42a5f5");
+      fillRect(objeto, 12, 5, 13, 5, "#42a5f5");
+      maps.push({ id: "avion", name: "Avión", fondo, objeto });
+    }
+
+    // Barco
+    {
+      const fondo = emptyGrid("#0288d1");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 0, 0, 19, 5, "#81d4fa");
+      fillRect(objeto, 3, 5, 16, 8, "#6d4c41");
+      fillRect(objeto, 5, 3, 8, 4, "#eceff1");
+      fillRect(objeto, 9, 2, 10, 4, "#5d4037");
+      fillRect(objeto, 11, 3, 14, 4, "#eceff1");
+      maps.push({ id: "barco", name: "Barco", fondo, objeto });
+    }
+
+    // Elevador
+    {
+      const fondo = emptyGrid("#455a64");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 6, 1, 13, 10, "#cfd8dc");
+      fillRect(objeto, 6, 1, 13, 1, "#37474f");
+      fillRect(objeto, 6, 10, 13, 10, "#37474f");
+      fillRect(objeto, 9, 4, 10, 7, "#90a4ae");
+      fillRect(objeto, 7, 2, 8, 3, "#bbdefb");
+      fillRect(objeto, 11, 2, 12, 3, "#bbdefb");
+      maps.push({ id: "elevador", name: "Elevador", fondo, objeto });
+    }
+
+    // Caja
+    {
+      const fondo = emptyGrid("#ffe0b2");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 3, 2, 16, 9, "#ffcc80");
+      fillRect(objeto, 3, 2, 16, 2, "#ef6c00");
+      fillRect(objeto, 3, 9, 16, 9, "#ef6c00");
+      fillRect(objeto, 3, 2, 3, 9, "#ef6c00");
+      fillRect(objeto, 16, 2, 16, 9, "#ef6c00");
+      fillRect(objeto, 9, 2, 10, 9, "#e65100");
+      maps.push({ id: "caja", name: "Caja", fondo, objeto });
+    }
+
+    // Iglú
+    {
+      const fondo = emptyGrid("#e3f2fd");
+      const objeto = emptyGrid(null);
+      fillRect(fondo, 0, 8, 19, 11, "#bbdefb");
+      fillRect(objeto, 6, 4, 13, 8, "#eceff1");
+      fillRect(objeto, 7, 3, 12, 3, "#f5f5f5");
+      fillRect(objeto, 8, 2, 11, 2, "#fafafa");
+      fillRect(objeto, 9, 6, 10, 8, "#90a4ae");
+      maps.push({ id: "iglu", name: "Iglú", fondo, objeto });
+    }
+
+    return maps;
+  }
+
+  const PRESET_MAPS = buildPresetMaps();
+
   function load() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || localStorage.getItem("countryball-game-v1") || "{}");
       state.balls = Array.isArray(raw.balls) ? raw.balls : [];
-      state.maps = Array.isArray(raw.maps) ? raw.maps : [];
       state.foods = Array.isArray(raw.foods) ? raw.foods : [];
     } catch (_err) {
       state.balls = [];
-      state.maps = [];
       state.foods = [];
     }
   }
@@ -53,24 +164,19 @@
       STORAGE_KEY,
       JSON.stringify({
         balls: state.balls,
-        maps: state.maps,
         foods: state.foods,
       })
     );
   }
 
   function show(name) {
-    Object.values(screens).forEach((el) => el.classList.remove("active"));
+    Object.values(screens).forEach((el) => el && el.classList.remove("active"));
     screens[name].classList.add("active");
     if (name === "library") renderLibrary();
     if (name === "setup") renderSetup();
     if (name === "createBall") {
       clearFlagCanvas(true);
       updateFlagPreview();
-    }
-    if (name === "createMap") {
-      ensureMapDraft();
-      drawMapEditor();
     }
   }
 
@@ -88,10 +194,9 @@
     return h % 100 < 62;
   }
 
-  function moodFor(ball, reactions) {
+  function moodFor(reactions) {
     if (!reactions || !reactions.length) return "feliz";
-    const last = reactions[reactions.length - 1];
-    return last.liked ? "encantado" : "disgustado";
+    return reactions[reactions.length - 1].liked ? "encantado" : "disgustado";
   }
 
   /* ---------- Flag creator ---------- */
@@ -110,11 +215,9 @@
 
   function flagPos(e) {
     const rect = flagCanvas.getBoundingClientRect();
-    const scaleX = flagCanvas.width / rect.width;
-    const scaleY = flagCanvas.height / rect.height;
     return {
-      x: (e.clientX - rect.left) * scaleX,
-      y: (e.clientY - rect.top) * scaleY,
+      x: ((e.clientX - rect.left) * flagCanvas.width) / rect.width,
+      y: ((e.clientY - rect.top) * flagCanvas.height) / rect.height,
     };
   }
 
@@ -148,14 +251,10 @@
     ctx.fillStyle = "#111";
     ctx.lineWidth = Math.max(3, size * 0.035);
     ctx.lineCap = "round";
-
-    // eyes
     ctx.beginPath();
     ctx.arc(cx - r * 0.32, cy - r * 0.12, size * 0.045, 0, Math.PI * 2);
     ctx.arc(cx + r * 0.32, cy - r * 0.12, size * 0.045, 0, Math.PI * 2);
     ctx.fill();
-
-    // smile
     ctx.beginPath();
     ctx.arc(cx, cy + r * 0.08, r * 0.38, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.stroke();
@@ -203,14 +302,12 @@
       alert("Poné un nombre para el countryball.");
       return;
     }
-    const image = bakeCountryballImage();
-    const ball = {
+    state.balls.push({
       id: uid(),
       name,
-      image,
+      image: bakeCountryballImage(),
       createdAt: Date.now(),
-    };
-    state.balls.push(ball);
+    });
     save();
     $("ballName").value = "";
     clearFlagCanvas(true);
@@ -218,122 +315,6 @@
     alert('Countryball "' + name + '" guardado con cara feliz.');
   }
 
-  /* ---------- Map creator ---------- */
-  let mapDraft = null;
-  const mapEditor = $("mapEditor");
-  const mapCtx = mapEditor.getContext("2d");
-
-  function emptyGrid() {
-    return Array.from({ length: MAP_ROWS }, () =>
-      Array.from({ length: MAP_COLS }, () => null)
-    );
-  }
-
-  function ensureMapDraft() {
-    if (!mapDraft) {
-      mapDraft = {
-        fondo: emptyGrid(),
-        objeto: emptyGrid(),
-      };
-      // default grass-ish background strip
-      for (let y = 0; y < MAP_ROWS; y++) {
-        for (let x = 0; x < MAP_COLS; x++) {
-          mapDraft.fondo[y][x] = { color: "#87ceeb" };
-          if (y >= MAP_ROWS - 4) mapDraft.fondo[y][x] = { color: "#4ade80" };
-        }
-      }
-    }
-  }
-
-  function mapPos(e) {
-    const rect = mapEditor.getBoundingClientRect();
-    const scaleX = mapEditor.width / rect.width;
-    const scaleY = mapEditor.height / rect.height;
-    const x = Math.floor(((e.clientX - rect.left) * scaleX) / TILE);
-    const y = Math.floor(((e.clientY - rect.top) * scaleY) / TILE);
-    return {
-      x: Math.max(0, Math.min(MAP_COLS - 1, x)),
-      y: Math.max(0, Math.min(MAP_ROWS - 1, y)),
-    };
-  }
-
-  function paintMapCell(e) {
-    if (!state.mapPainting) return;
-    ensureMapDraft();
-    const p = mapPos(e);
-    const mode = $("blockMode").value;
-    if (state.mapErase) {
-      mapDraft[mode][p.y][p.x] = null;
-      if (mode === "fondo") mapDraft.fondo[p.y][p.x] = { color: "#87ceeb" };
-    } else {
-      mapDraft[mode][p.y][p.x] = { color: $("blockColor").value };
-    }
-    drawMapEditor();
-  }
-
-  function drawMapGrid(ctx, mapData, w, h) {
-    const tw = w / MAP_COLS;
-    const th = h / MAP_ROWS;
-    for (let y = 0; y < MAP_ROWS; y++) {
-      for (let x = 0; x < MAP_COLS; x++) {
-        const fondo = mapData.fondo[y][x];
-        ctx.fillStyle = (fondo && fondo.color) || "#87ceeb";
-        ctx.fillRect(x * tw, y * th, tw + 0.5, th + 0.5);
-      }
-    }
-    for (let y = 0; y < MAP_ROWS; y++) {
-      for (let x = 0; x < MAP_COLS; x++) {
-        const obj = mapData.objeto[y][x];
-        if (!obj) continue;
-        ctx.fillStyle = obj.color;
-        ctx.fillRect(x * tw + tw * 0.15, y * th + th * 0.15, tw * 0.7, th * 0.7);
-        ctx.strokeStyle = "rgba(0,0,0,0.35)";
-        ctx.strokeRect(x * tw + tw * 0.15, y * th + th * 0.15, tw * 0.7, th * 0.7);
-      }
-    }
-  }
-
-  function drawMapEditor() {
-    ensureMapDraft();
-    drawMapGrid(mapCtx, mapDraft, mapEditor.width, mapEditor.height);
-    mapCtx.strokeStyle = "rgba(0,0,0,0.12)";
-    for (let x = 0; x <= MAP_COLS; x++) {
-      mapCtx.beginPath();
-      mapCtx.moveTo(x * TILE + 0.5, 0);
-      mapCtx.lineTo(x * TILE + 0.5, mapEditor.height);
-      mapCtx.stroke();
-    }
-    for (let y = 0; y <= MAP_ROWS; y++) {
-      mapCtx.beginPath();
-      mapCtx.moveTo(0, y * TILE + 0.5);
-      mapCtx.lineTo(mapEditor.width, y * TILE + 0.5);
-      mapCtx.stroke();
-    }
-  }
-
-  function saveMap() {
-    const name = $("mapName").value.trim();
-    if (!name) {
-      alert("Poné un nombre para el mapa.");
-      return;
-    }
-    ensureMapDraft();
-    state.maps.push({
-      id: uid(),
-      name,
-      fondo: JSON.parse(JSON.stringify(mapDraft.fondo)),
-      objeto: JSON.parse(JSON.stringify(mapDraft.objeto)),
-      createdAt: Date.now(),
-    });
-    save();
-    $("mapName").value = "";
-    mapDraft = null;
-    ensureMapDraft();
-    drawMapEditor();
-    alert('Mapa "' + name + '" guardado.');
-  }
-
-  /* ---------- Food creator ---------- */
   function saveFood() {
     const name = $("foodName").value.trim();
     if (!name) {
@@ -353,23 +334,18 @@
     alert('"' + name + '" guardada.');
   }
 
-  /* ---------- Library ---------- */
   function renderLibrary() {
     const balls = $("listBalls");
-    const maps = $("listMaps");
     const foods = $("listFoods");
     balls.innerHTML = "";
-    maps.innerHTML = "";
     foods.innerHTML = "";
 
     if (!state.balls.length) balls.innerHTML = "<li class='hint'>Todavía no hay countryballs.</li>";
     state.balls.forEach((b) => {
       const li = document.createElement("li");
       li.className = "asset-item";
-      li.innerHTML =
-        '<img src="' +
-        b.image +
-        '" alt="" /><div class="meta-col"><strong></strong><small>Countryball</small></div>';
+      li.innerHTML = '<img alt="" /><div class="meta-col"><strong></strong><small>Countryball</small></div>';
+      li.querySelector("img").src = b.image;
       li.querySelector("strong").textContent = b.name;
       const del = document.createElement("button");
       del.className = "btn danger";
@@ -383,30 +359,11 @@
       balls.appendChild(li);
     });
 
-    if (!state.maps.length) maps.innerHTML = "<li class='hint'>Todavía no hay mapas.</li>";
-    state.maps.forEach((m) => {
-      const li = document.createElement("li");
-      li.className = "asset-item";
-      li.innerHTML = '<div class="meta-col"><strong></strong><small>Mapa</small></div>';
-      li.querySelector("strong").textContent = m.name;
-      const del = document.createElement("button");
-      del.className = "btn danger";
-      del.textContent = "Borrar";
-      del.onclick = () => {
-        state.maps = state.maps.filter((x) => x.id !== m.id);
-        save();
-        renderLibrary();
-      };
-      li.appendChild(del);
-      maps.appendChild(li);
-    });
-
     if (!state.foods.length) foods.innerHTML = "<li class='hint'>Todavía no hay comidas/bebidas.</li>";
     state.foods.forEach((f) => {
       const li = document.createElement("li");
       li.className = "asset-item";
-      li.innerHTML =
-        '<div class="meta-col"><strong></strong><small></small></div>';
+      li.innerHTML = '<div class="meta-col"><strong></strong><small></small></div>';
       li.querySelector("strong").textContent = (f.emoji || "") + " " + f.name;
       li.querySelector("small").textContent = f.type;
       const del = document.createElement("button");
@@ -422,23 +379,31 @@
     });
   }
 
-  /* ---------- Setup / Play ---------- */
+  function slotLabel(index, total) {
+    if (index < 10) return String(index);
+    if (index < 20) return "Shift+" + String(index - 10);
+    return "—";
+  }
+
+  function controlHint(count) {
+    if (count <= 5) {
+      return "WASD mueve · Z cambia de countryball · 0-9 también cambian · Click inspecciona";
+    }
+    if (count <= 10) {
+      return "WASD mueve · Z no funciona con más de 5 · Usá 0-9 para cambiar · Click inspecciona";
+    }
+    return "WASD mueve · Z no funciona · 0-9 y Shift+0-9 cambian · Click inspecciona";
+  }
+
   function renderSetup() {
     const mapSel = $("setupMap");
     mapSel.innerHTML = "";
-    if (!state.maps.length) {
+    PRESET_MAPS.forEach((m) => {
       const opt = document.createElement("option");
-      opt.value = "";
-      opt.textContent = "Creá un mapa primero";
+      opt.value = m.id;
+      opt.textContent = m.name;
       mapSel.appendChild(opt);
-    } else {
-      state.maps.forEach((m) => {
-        const opt = document.createElement("option");
-        opt.value = m.id;
-        opt.textContent = m.name;
-        mapSel.appendChild(opt);
-      });
-    }
+    });
 
     const wrap = $("setupBalls");
     wrap.innerHTML = "";
@@ -450,12 +415,15 @@
       const card = document.createElement("button");
       card.type = "button";
       card.className = "pick-card" + (state.setupSelected.has(b.id) ? " selected" : "");
-      card.innerHTML = '<img alt="" /><strong></strong>';
+      card.innerHTML = "<img alt='' /><strong></strong>";
       card.querySelector("img").src = b.image;
       card.querySelector("strong").textContent = b.name;
       card.onclick = () => {
         if (state.setupSelected.has(b.id)) state.setupSelected.delete(b.id);
-        else state.setupSelected.add(b.id);
+        else if (state.setupSelected.size >= MAX_BALLS) {
+          alert("Máximo " + MAX_BALLS + " countryballs por partida.");
+          return;
+        } else state.setupSelected.add(b.id);
         renderSetup();
       };
       wrap.appendChild(card);
@@ -470,14 +438,76 @@
     return img;
   }
 
-  function startGame() {
-    const mapId = $("setupMap").value;
-    const map = state.maps.find((m) => m.id === mapId);
-    if (!map) {
-      alert("Necesitás un mapa.");
+  function aliveActors() {
+    return state.play ? state.play.actors.filter((a) => a.alive) : [];
+  }
+
+  function selectedActor() {
+    if (!state.play) return null;
+    return aliveActors().find((a) => a.id === state.play.selectedId) || null;
+  }
+
+  function selectByIndex(index) {
+    const alive = aliveActors();
+    if (index < 0 || index >= alive.length) return;
+    state.play.selectedId = alive[index].id;
+    renderInspect();
+    updatePlayMeta();
+  }
+
+  function cycleWithZ() {
+    const alive = aliveActors();
+    if (alive.length > 5) return;
+    if (!alive.length) return;
+    const idx = alive.findIndex((a) => a.id === state.play.selectedId);
+    const next = alive[(idx + 1) % alive.length];
+    state.play.selectedId = next.id;
+    renderInspect();
+    updatePlayMeta();
+  }
+
+  function updatePlayMeta() {
+    if (!state.play) return;
+    const alive = aliveActors();
+    const sel = selectedActor();
+    const idx = sel ? alive.findIndex((a) => a.id === sel.id) : -1;
+    $("playMeta").textContent =
+      state.play.map.name +
+      " · " +
+      alive.length +
+      " vivos · control: " +
+      (sel ? sel.name + " [" + slotLabel(idx, alive.length) + "]" : "ninguno");
+    $("playHint").textContent = controlHint(alive.length);
+  }
+
+  function refreshZombieCountryUi() {
+    const sel = $("zombieCountrySelect");
+    const btn = $("btnSpawnZombieCountry");
+    if (!state.play || state.play.mode !== "zombie") {
+      sel.hidden = true;
+      btn.hidden = true;
       return;
     }
-    const selected = state.balls.filter((b) => state.setupSelected.has(b.id));
+    const bank = state.play.zombieBank;
+    sel.innerHTML = "";
+    if (!bank.length) {
+      sel.hidden = true;
+      btn.hidden = true;
+      return;
+    }
+    sel.hidden = false;
+    btn.hidden = false;
+    bank.forEach((z, i) => {
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      opt.textContent = z.name;
+      sel.appendChild(opt);
+    });
+  }
+
+  function startGame() {
+    const map = PRESET_MAPS.find((m) => m.id === $("setupMap").value) || PRESET_MAPS[0];
+    const selected = state.balls.filter((b) => state.setupSelected.has(b.id)).slice(0, MAX_BALLS);
     if (!selected.length) {
       alert("Elegí al menos un countryball.");
       return;
@@ -488,12 +518,10 @@
       id: b.id,
       name: b.name,
       image: b.image,
-      x: 80 + i * 70,
-      y: 80 + (i % 3) * 60,
-      vx: 0,
-      vy: 0,
+      x: 70 + (i % 8) * 70,
+      y: 70 + Math.floor(i / 8) * 70,
       reactions: [],
-      infected: false,
+      alive: true,
     }));
 
     state.play = {
@@ -501,28 +529,21 @@
       mode,
       actors,
       selectedId: actors[0].id,
-      zombies: [],
-      zombiePaused: false,
+      hunter: null,
+      zombieBank: [],
       keys: Object.create(null),
       lastTs: 0,
-      spawnAcc: 0,
-      foodLog: {},
     };
 
     $("playTitle").textContent = mode === "zombie" ? "Apocalipsis zombie" : "Vivir en el lugar";
-    $("playMeta").textContent = map.name + " · " + actors.length + " countryballs";
-    $("btnPauseZombies").hidden = mode !== "zombie";
-    $("btnPauseZombies").textContent = "Pausar zombies";
+    $("btnSpawnZombie").hidden = mode !== "zombie";
+    refreshZombieCountryUi();
     show("play");
     renderInspect();
     renderGiveFoods();
+    updatePlayMeta();
     state.play.lastTs = performance.now();
     requestAnimationFrame(tick);
-  }
-
-  function selectedActor() {
-    if (!state.play) return null;
-    return state.play.actors.find((a) => a.id === state.play.selectedId) || null;
   }
 
   function renderInspect() {
@@ -536,10 +557,12 @@
     }
     empty.hidden = true;
     body.hidden = false;
+    const alive = aliveActors();
+    const idx = alive.findIndex((a) => a.id === actor.id);
     $("inspectImg").src = actor.image;
     $("inspectName").textContent = actor.name;
-    $("inspectMood").textContent =
-      "Estado: " + (actor.infected ? "zombie" : moodFor(actor, actor.reactions));
+    $("inspectSlot").textContent = "Tecla: " + slotLabel(idx, alive.length);
+    $("inspectMood").textContent = "Estado: " + moodFor(actor.reactions);
     const likes = actor.reactions.filter((r) => r.liked).slice(-3).map((r) => r.name);
     const dislikes = actor.reactions.filter((r) => !r.liked).slice(-3).map((r) => r.name);
     $("inspectLikes").textContent =
@@ -570,13 +593,8 @@
     const actor = selectedActor();
     const reactionEl = $("foodReaction");
     if (!actor) {
-      reactionEl.textContent = "Seleccioná un countryball.";
+      reactionEl.textContent = "Elegí un countryball.";
       reactionEl.className = "reaction";
-      return;
-    }
-    if (actor.infected) {
-      reactionEl.textContent = actor.name + " está zombie y no come.";
-      reactionEl.className = "reaction dislike";
       return;
     }
     const liked = likesFood(actor, food);
@@ -591,30 +609,88 @@
   const playCanvas = $("playCanvas");
   const playCtx = playCanvas.getContext("2d");
 
-  function hitActor(x, y) {
-    for (let i = state.play.actors.length - 1; i >= 0; i--) {
-      const a = state.play.actors[i];
-      const dx = x - a.x;
-      const dy = y - a.y;
-      if (dx * dx + dy * dy <= BALL_R * BALL_R) return a;
+  function drawMapGrid(ctx, mapData, w, h) {
+    const tw = w / MAP_COLS;
+    const th = h / MAP_ROWS;
+    for (let y = 0; y < MAP_ROWS; y++) {
+      for (let x = 0; x < MAP_COLS; x++) {
+        const fondo = mapData.fondo[y][x];
+        ctx.fillStyle = (fondo && fondo.color) || "#87ceeb";
+        ctx.fillRect(x * tw, y * th, tw + 0.5, th + 0.5);
+      }
     }
-    return null;
+    for (let y = 0; y < MAP_ROWS; y++) {
+      for (let x = 0; x < MAP_COLS; x++) {
+        const obj = mapData.objeto[y][x];
+        if (!obj) continue;
+        ctx.fillStyle = obj.color;
+        ctx.fillRect(x * tw + tw * 0.15, y * th + th * 0.15, tw * 0.7, th * 0.7);
+        ctx.strokeStyle = "rgba(0,0,0,0.35)";
+        ctx.strokeRect(x * tw + tw * 0.15, y * th + th * 0.15, tw * 0.7, th * 0.7);
+      }
+    }
   }
 
-  function canvasPos(e) {
-    const rect = playCanvas.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) * playCanvas.width) / rect.width,
-      y: ((e.clientY - rect.top) * playCanvas.height) / rect.height,
+  function spawnGenericZombie() {
+    if (!state.play || state.play.mode !== "zombie") return;
+    if (state.play.hunter) {
+      alert("Ya hay un zombie activo. Esperá a que coma a uno.");
+      return;
+    }
+    if (!aliveActors().length) {
+      alert("No quedan countryballs.");
+      return;
+    }
+    state.play.hunter = {
+      kind: "generic",
+      x: 40,
+      y: 40,
+      speed: 95,
     };
   }
 
-  function spawnZombie() {
-    state.play.zombies.push({
-      x: Math.random() * playCanvas.width,
-      y: Math.random() * playCanvas.height,
-      speed: 40 + Math.random() * 40,
+  function spawnZombieCountry() {
+    if (!state.play || state.play.mode !== "zombie") return;
+    if (state.play.hunter) {
+      alert("Ya hay un zombie activo. Esperá a que coma a uno.");
+      return;
+    }
+    if (!state.play.zombieBank.length) {
+      alert("No hay países zombies guardados.");
+      return;
+    }
+    if (!aliveActors().length) {
+      alert("No quedan countryballs vivos.");
+      return;
+    }
+    const idx = Number($("zombieCountrySelect").value) || 0;
+    const picked = state.play.zombieBank.splice(idx, 1)[0];
+    if (!picked) return;
+    state.play.hunter = {
+      kind: "country",
+      ref: picked,
+      x: playCanvas.width - 40,
+      y: 40,
+      speed: 110,
+    };
+    refreshZombieCountryUi();
+  }
+
+  function eatVictim(victim) {
+    victim.alive = false;
+    state.play.zombieBank.push({
+      id: victim.id,
+      name: victim.name,
+      image: victim.image,
     });
+    state.play.hunter = null;
+    if (state.play.selectedId === victim.id) {
+      const alive = aliveActors();
+      state.play.selectedId = alive.length ? alive[0].id : null;
+    }
+    refreshZombieCountryUi();
+    renderInspect();
+    updatePlayMeta();
   }
 
   function tick(ts) {
@@ -623,48 +699,44 @@
     state.play.lastTs = ts;
 
     const actor = selectedActor();
-    const speed = 160;
-    if (actor && !actor.infected) {
+    const speed = 170;
+    if (actor) {
       let mx = 0;
       let my = 0;
       const k = state.play.keys;
-      if (k.ArrowLeft || k.a || k.A) mx -= 1;
-      if (k.ArrowRight || k.d || k.D) mx += 1;
-      if (k.ArrowUp || k.w || k.W) my -= 1;
-      if (k.ArrowDown || k.s || k.S) my += 1;
+      if (k.a || k.A || k.ArrowLeft) mx -= 1;
+      if (k.d || k.D || k.ArrowRight) mx += 1;
+      if (k.w || k.W || k.ArrowUp) my -= 1;
+      if (k.s || k.S || k.ArrowDown) my += 1;
       if (mx || my) {
         const len = Math.hypot(mx, my) || 1;
         actor.x += (mx / len) * speed * dt;
         actor.y += (my / len) * speed * dt;
+        actor.x = Math.max(BALL_R, Math.min(playCanvas.width - BALL_R, actor.x));
+        actor.y = Math.max(BALL_R, Math.min(playCanvas.height - BALL_R, actor.y));
       }
-      actor.x = Math.max(BALL_R, Math.min(playCanvas.width - BALL_R, actor.x));
-      actor.y = Math.max(BALL_R, Math.min(playCanvas.height - BALL_R, actor.y));
     }
 
-    if (state.play.mode === "zombie" && !state.play.zombiePaused) {
-      state.play.spawnAcc += dt;
-      if (state.play.spawnAcc > 3.5) {
-        state.play.spawnAcc = 0;
-        spawnZombie();
-      }
-      state.play.zombies.forEach((z) => {
-        let target = null;
-        let best = Infinity;
-        state.play.actors.forEach((a) => {
-          if (a.infected) return;
-          const d = Math.hypot(a.x - z.x, a.y - z.y);
-          if (d < best) {
-            best = d;
-            target = a;
-          }
-        });
-        if (target) {
-          const ang = Math.atan2(target.y - z.y, target.x - z.x);
-          z.x += Math.cos(ang) * z.speed * dt;
-          z.y += Math.sin(ang) * z.speed * dt;
-          if (best < BALL_R + 14) target.infected = true;
+    const hunter = state.play.hunter;
+    if (hunter) {
+      const alive = aliveActors();
+      let target = null;
+      let best = Infinity;
+      alive.forEach((a) => {
+        const d = Math.hypot(a.x - hunter.x, a.y - hunter.y);
+        if (d < best) {
+          best = d;
+          target = a;
         }
       });
+      if (target) {
+        const ang = Math.atan2(target.y - hunter.y, target.x - hunter.x);
+        hunter.x += Math.cos(ang) * hunter.speed * dt;
+        hunter.y += Math.sin(ang) * hunter.speed * dt;
+        if (best < BALL_R + 16) eatVictim(target);
+      } else {
+        state.play.hunter = null;
+      }
     }
 
     drawPlay();
@@ -675,22 +747,45 @@
     const p = state.play;
     drawMapGrid(playCtx, p.map, playCanvas.width, playCanvas.height);
 
-    p.zombies.forEach((z) => {
-      playCtx.beginPath();
-      playCtx.fillStyle = "#3f7a3a";
-      playCtx.arc(z.x, z.y, 14, 0, Math.PI * 2);
-      playCtx.fill();
-      playCtx.strokeStyle = "#111";
-      playCtx.lineWidth = 2;
-      playCtx.stroke();
-      playCtx.fillStyle = "#9ef0a0";
-      playCtx.beginPath();
-      playCtx.arc(z.x - 4, z.y - 2, 2, 0, Math.PI * 2);
-      playCtx.arc(z.x + 4, z.y - 2, 2, 0, Math.PI * 2);
-      playCtx.fill();
-    });
+    if (p.hunter) {
+      const h = p.hunter;
+      if (h.kind === "country" && h.ref) {
+        const img = getImage(h.ref.image);
+        playCtx.save();
+        playCtx.beginPath();
+        playCtx.arc(h.x, h.y, BALL_R, 0, Math.PI * 2);
+        playCtx.clip();
+        if (img.complete) playCtx.drawImage(img, h.x - BALL_R, h.y - BALL_R, BALL_R * 2, BALL_R * 2);
+        playCtx.fillStyle = "rgba(40,120,40,0.45)";
+        playCtx.fillRect(h.x - BALL_R, h.y - BALL_R, BALL_R * 2, BALL_R * 2);
+        playCtx.restore();
+        playCtx.beginPath();
+        playCtx.arc(h.x, h.y, BALL_R, 0, Math.PI * 2);
+        playCtx.strokeStyle = "#1b5e20";
+        playCtx.lineWidth = 4;
+        playCtx.stroke();
+        playCtx.fillStyle = "#1b5e20";
+        playCtx.font = "12px Trebuchet MS, sans-serif";
+        playCtx.textAlign = "center";
+        playCtx.fillText(h.ref.name + " zombie", h.x, h.y + BALL_R + 14);
+      } else {
+        playCtx.beginPath();
+        playCtx.fillStyle = "#3f7a3a";
+        playCtx.arc(h.x, h.y, 16, 0, Math.PI * 2);
+        playCtx.fill();
+        playCtx.strokeStyle = "#111";
+        playCtx.lineWidth = 2;
+        playCtx.stroke();
+        playCtx.fillStyle = "#c8ffc8";
+        playCtx.beginPath();
+        playCtx.arc(h.x - 5, h.y - 3, 2.5, 0, Math.PI * 2);
+        playCtx.arc(h.x + 5, h.y - 3, 2.5, 0, Math.PI * 2);
+        playCtx.fill();
+      }
+    }
 
-    p.actors.forEach((a) => {
+    const alive = aliveActors();
+    alive.forEach((a, index) => {
       const img = getImage(a.image);
       playCtx.save();
       if (a.id === p.selectedId) {
@@ -703,19 +798,12 @@
       playCtx.beginPath();
       playCtx.arc(a.x, a.y, BALL_R, 0, Math.PI * 2);
       playCtx.clip();
-      if (img.complete) {
-        playCtx.drawImage(img, a.x - BALL_R, a.y - BALL_R, BALL_R * 2, BALL_R * 2);
-      } else {
+      if (img.complete) playCtx.drawImage(img, a.x - BALL_R, a.y - BALL_R, BALL_R * 2, BALL_R * 2);
+      else {
         playCtx.fillStyle = "#fff";
         playCtx.fillRect(a.x - BALL_R, a.y - BALL_R, BALL_R * 2, BALL_R * 2);
       }
       playCtx.restore();
-      if (a.infected) {
-        playCtx.fillStyle = "rgba(40,120,40,0.45)";
-        playCtx.beginPath();
-        playCtx.arc(a.x, a.y, BALL_R, 0, Math.PI * 2);
-        playCtx.fill();
-      }
       playCtx.beginPath();
       playCtx.arc(a.x, a.y, BALL_R, 0, Math.PI * 2);
       playCtx.strokeStyle = "#111";
@@ -724,7 +812,7 @@
       playCtx.fillStyle = "#111";
       playCtx.font = "12px Trebuchet MS, sans-serif";
       playCtx.textAlign = "center";
-      playCtx.fillText(a.name, a.x, a.y + BALL_R + 14);
+      playCtx.fillText(a.name + " [" + slotLabel(index, alive.length) + "]", a.x, a.y + BALL_R + 14);
     });
   }
 
@@ -733,18 +821,24 @@
     show("setup");
   }
 
-  /* ---------- Events ---------- */
+  function digitFromEvent(e) {
+    if (e.code && /^Digit[0-9]$/.test(e.code)) return Number(e.code.slice(5));
+    if (e.code && /^Numpad[0-9]$/.test(e.code)) return Number(e.code.slice(6));
+    if (e.key >= "0" && e.key <= "9") return Number(e.key);
+    return null;
+  }
+
   function bind() {
     $("btnGoPlay").onclick = () => show("setup");
     $("btnGoCreateBall").onclick = () => show("createBall");
-    $("btnGoCreateMap").onclick = () => show("createMap");
     $("btnGoCreateFood").onclick = () => show("createFood");
     $("btnGoLibrary").onclick = () => show("library");
     $("btnExitPlay").onclick = exitPlay;
     $("btnSaveBall").onclick = saveBall;
-    $("btnSaveMap").onclick = saveMap;
     $("btnSaveFood").onclick = saveFood;
     $("btnStartGame").onclick = startGame;
+    $("btnSpawnZombie").onclick = spawnGenericZombie;
+    $("btnSpawnZombieCountry").onclick = spawnZombieCountry;
 
     document.querySelectorAll("[data-back]").forEach((btn) => {
       btn.onclick = () => show(btn.getAttribute("data-back"));
@@ -775,69 +869,56 @@
       flagCtx.beginPath();
     });
 
-    $("btnMapErase").onclick = () => {
-      state.mapErase = !state.mapErase;
-      $("btnMapErase").textContent = state.mapErase ? "Pintar" : "Goma";
-    };
-    $("btnMapClear").onclick = () => {
-      mapDraft = null;
-      ensureMapDraft();
-      drawMapEditor();
-    };
-
-    mapEditor.addEventListener("pointerdown", (e) => {
-      state.mapPainting = true;
-      mapEditor.setPointerCapture(e.pointerId);
-      paintMapCell(e);
-    });
-    mapEditor.addEventListener("pointermove", paintMapCell);
-    mapEditor.addEventListener("pointerup", () => {
-      state.mapPainting = false;
-    });
-
     playCanvas.addEventListener("pointerdown", (e) => {
-      if (!state.play) return;
-      const p = canvasPos(e);
-      if (e.button === 0) {
-        const hit = hitActor(p.x, p.y);
-        if (hit) {
-          state.play.selectedId = hit.id;
-          renderInspect();
-          $("foodReaction").textContent = "";
-          $("foodReaction").className = "reaction";
-        }
-      } else if (e.button === 2) {
-        const actor = selectedActor();
-        if (actor && !actor.infected) {
-          actor.x = p.x;
-          actor.y = p.y;
-        }
+      if (!state.play || e.button !== 0) return;
+      const rect = playCanvas.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) * playCanvas.width) / rect.width;
+      const y = ((e.clientY - rect.top) * playCanvas.height) / rect.height;
+      const hit = aliveActors()
+        .slice()
+        .reverse()
+        .find((a) => Math.hypot(a.x - x, a.y - y) <= BALL_R);
+      if (hit) {
+        state.play.selectedId = hit.id;
+        renderInspect();
+        updatePlayMeta();
+        $("foodReaction").textContent = "";
+        $("foodReaction").className = "reaction";
       }
     });
-    playCanvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
     window.addEventListener("keydown", (e) => {
-      if (!state.play) return;
+      if (!state.play || !screens.play.classList.contains("active")) return;
+      const tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
       state.play.keys[e.key] = true;
+
+      if (e.key === "z" || e.key === "Z") {
+        e.preventDefault();
+        cycleWithZ();
+        return;
+      }
+
+      const digit = digitFromEvent(e);
+      if (digit === null) return;
+      e.preventDefault();
+      const alive = aliveActors();
+      if (e.shiftKey) {
+        if (alive.length > 10) selectByIndex(digit + 10);
+        return;
+      }
+      selectByIndex(digit);
     });
+
     window.addEventListener("keyup", (e) => {
       if (!state.play) return;
       state.play.keys[e.key] = false;
     });
-
-    $("btnPauseZombies").onclick = () => {
-      if (!state.play) return;
-      state.play.zombiePaused = !state.play.zombiePaused;
-      $("btnPauseZombies").textContent = state.play.zombiePaused
-        ? "Reanudar zombies"
-        : "Pausar zombies";
-    };
   }
 
   load();
   bind();
   clearFlagCanvas(true);
   updateFlagPreview();
-  ensureMapDraft();
-  drawMapEditor();
 })();

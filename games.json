@@ -487,7 +487,7 @@
     {
       "id": "countryball-game",
       "name": "Countryball Game",
-      "description": "Creá countryballs con bandera, mapas con bloques, comidas y jugá Vivir en el lugar o Apocalipsis zombie.",
+      "description": "Creá countryballs y comidas, elegí mapas fijos y jugá Vivir en el lugar o Apocalipsis zombie.",
       "folder": "Countryball Game",
       "icon": "⚪",
       "tags": [
