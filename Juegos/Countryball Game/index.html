@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Countryball Game</title>
-  <link rel="stylesheet" href="styles.css?v=cbg8" />
+  <link rel="stylesheet" href="styles.css?v=cbg9" />
   <link rel="stylesheet" href="../../shared-music.css?v=global1" />
 </head>
 <body>
@@ -18,6 +18,7 @@
         <p class="creator">José Rafael Rodriguez Morillo · 2026</p>
         <div class="title-actions">
           <button type="button" class="btn primary" id="btnGoPlay">Jugar</button>
+          <button type="button" class="btn" id="btnGoWorld">Mapa de países</button>
           <button type="button" class="btn accent" id="btnGoZombieVideo">Juego Zombi Video</button>
           <button type="button" class="btn" id="btnGoRelations">Amistades / Enemistades</button>
           <button type="button" class="btn" id="btnGoCreateBall">Crear Countryball</button>
@@ -257,9 +258,59 @@
         <p class="reaction" id="zombieResult"></p>
       </div>
     </section>
+
+    <section id="screenWorld" class="screen">
+      <div class="world-app">
+        <header class="play-header">
+          <button type="button" class="btn icon" id="btnExitWorld">←</button>
+          <div>
+            <h2>Mapa de países</h2>
+            <p class="meta" id="worldStatus">Cada pedacito es territorio. El balde lo pinta del color de otro país.</p>
+          </div>
+        </header>
+        <div class="world-layout">
+          <div class="world-tools">
+            <button type="button" class="btn icon tool" id="btnWorldPaint" title="Pintar territorio" aria-label="Pintar territorio">🪣</button>
+            <button type="button" class="btn icon tool" id="btnWorldCreate" title="Crear país" aria-label="Crear país">+</button>
+          </div>
+          <canvas id="worldCanvas" width="960" height="540"></canvas>
+          <aside class="inspect-panel world-side">
+            <div id="worldFace" hidden>
+              <h3 id="worldFaceName">—</h3>
+              <p class="hint">Elegí la cara de este countryball.</p>
+              <div class="face-choices">
+                <button type="button" class="btn" data-mood="feliz">Feliz</button>
+                <button type="button" class="btn" data-mood="triste">Triste</button>
+                <button type="button" class="btn" data-mood="enojado">Enojado</button>
+                <button type="button" class="btn" data-mood="asustado">Asustado</button>
+              </div>
+            </div>
+            <form id="worldCreate" hidden>
+              <h3>Nuevo país</h3>
+              <label class="field">
+                <span>Nombre</span>
+                <input id="worldCountryName" maxlength="40" type="text" placeholder="Ej: Atlántida" />
+              </label>
+              <label class="field">
+                <span>Bandera (.png de tu computadora)</span>
+                <input id="worldCountryFlag" type="file" accept="image/png,.png" />
+              </label>
+              <p class="hint">Color del territorio</p>
+              <div id="worldNewColor" class="color-swatch"></div>
+              <p class="hint" id="worldDraftCount">Todavía no pintaste pedacitos.</p>
+              <p class="hint">Pintá solo pedacitos. No se puede agarrar el territorio entero de un país que ya existe.</p>
+              <button type="button" class="btn primary full" id="btnWorldSaveCountry">Crear país</button>
+              <button type="button" class="btn ghost full" id="btnWorldCancelCountry">Cancelar</button>
+            </form>
+            <p class="hint" id="worldSideHint">Tocá un countryball para cambiarle la cara: Feliz, Triste, Enojado o Asustado. La rueda del mouse acerca el mapa.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script src="../../shared-music.js"></script>
   <script src="game.js?v=cbg8"></script>
+  <script src="world.js?v=cbg11"></script>
 </body>
 </html>
