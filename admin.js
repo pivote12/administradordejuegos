@@ -711,6 +711,20 @@ const GAME_I18N = {
     ja: { name: "チュンナ語", description: "翻訳と単語5段階の学習モード。ロボット音声とアルファベット。" },
     ko: { name: "춘나 언어", description: "번역과 단어당 5단계 학습 모드, 로봇 발음과 춘나 알파벳." },
   },
+  cht: {
+    es: { name: "Chat", description: "Creá un grupo, compartí un código de 16 letras y escriban en español o en Chunna." },
+    en: { name: "Chat", description: "Create a group, share a 16-letter code, and write in Spanish or Chunna." },
+    fr: { name: "Chat", description: "Crée un groupe, partage un code de 16 lettres et écrivez en espagnol ou en chunna." },
+    de: { name: "Chat", description: "Erstelle eine Gruppe, teile einen 16-Buchstaben-Code und schreibt auf Spanisch oder Chunna." },
+    pt: { name: "Chat", description: "Crie um grupo, compartilhe um código de 16 letras e escrevam em espanhol ou em Chunna." },
+    it: { name: "Chat", description: "Crea un gruppo, condividi un codice di 16 lettere e scrivete in spagnolo o in Chunna." },
+    ru: { name: "Чат", description: "Создай группу, поделись кодом из 16 букв и пишите по-испански или на Chunna." },
+    pl: { name: "Czat", description: "Utwórz grupę, podaj kod z 16 liter i piszcie po hiszpańsku albo w Chunna." },
+    nl: { name: "Chat", description: "Maak een groep, deel een code van 16 letters en schrijf in het Spaans of in Chunna." },
+    zh: { name: "聊天", description: "创建群组，分享 16 位字母代码，用西班牙语或 Chunna 书写。" },
+    ja: { name: "チャット", description: "グループを作り、16文字のコードを共有して、スペイン語かChunnaで書く。" },
+    ko: { name: "채팅", description: "그룹을 만들고 16글자 코드를 공유한 뒤 스페인어나 Chunna로 쓴다." },
+  },
 };
 
 const FALLBACK_GAMES = [
@@ -1045,6 +1059,16 @@ const FALLBACK_GAMES = [
     playUrl: "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci27",
     icon: "≬⩤",
     tags: ["idioma", "chunna", "traductor", "aprender", "alfabeto"],
+    creator: "José Rafael Rodriguez Morillo",
+    year: 2026,
+  },
+  {
+    id: "cht",
+    name: "Chat",
+    description: "Creá un grupo, compartí un código de 16 letras y escriban en español o en Chunna.",
+    folder: "Chat",
+    icon: "💬",
+    tags: ["chat", "chunna", "grupo", "codigo"],
     creator: "José Rafael Rodriguez Morillo",
     year: 2026,
   },

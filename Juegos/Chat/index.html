@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat</title>
+  <link rel="stylesheet" href="styles.css?v=cht1" />
+  <link rel="stylesheet" href="../../shared-music.css?v=global1" />
+</head>
+<body>
+  <section id="screenTitle" class="screen active">
+    <div class="card">
+      <p class="badge">💬</p>
+      <h1 data-i18n="title">Chat</h1>
+      <p class="hint" data-i18n="subtitle">Creá un grupo, pasale el código de 16 letras y escriban en español o en Chunna.</p>
+      <p class="creator">José Rafael Rodriguez Morillo · 2026</p>
+      <button type="button" class="btn primary" id="btnCreate" data-i18n="createGroup">Crear grupo</button>
+      <button type="button" class="btn ghost" id="btnJoin" data-i18n="joinGroup">Entrar con código</button>
+      <a class="btn ghost" href="../../index.html" data-i18n="backToAdmin">Volver al administrador</a>
+    </div>
+  </section>
+
+  <section id="screenCreate" class="screen">
+    <div class="card">
+      <button type="button" class="btn ghost" id="btnBackCreate">←</button>
+      <h2 data-i18n="createGroup">Crear grupo</h2>
+      <label class="field">
+        <span data-i18n="groupName">Nombre del grupo</span>
+        <input id="createGroupName" maxlength="40" type="text" autocomplete="off" />
+      </label>
+      <label class="field">
+        <span data-i18n="yourName">Tu nombre</span>
+        <input id="createNick" maxlength="24" type="text" autocomplete="nickname" />
+      </label>
+      <button type="button" class="btn primary" id="btnDoCreate" data-i18n="createGroup">Crear grupo</button>
+      <p class="hint" id="createStatus"></p>
+    </div>
+  </section>
+
+  <section id="screenCode" class="screen">
+    <div class="card">
+      <h2 data-i18n="codeLabel">Código de 16 letras</h2>
+      <p class="hint" id="codeGroupName"></p>
+      <p class="code" id="codeBig">———— ———— ———— ————</p>
+      <p class="hint">Pasale este código a tu amigo. Cuando lo escriba, entra al grupo.</p>
+      <button type="button" class="btn primary" id="btnCopy" data-i18n="copyCode">Copiar código</button>
+      <button type="button" class="btn ghost" id="btnEnterFromCode" data-i18n="enterChat">Entrar al chat</button>
+    </div>
+  </section>
+
+  <section id="screenJoin" class="screen">
+    <div class="card">
+      <button type="button" class="btn ghost" id="btnBackJoin">←</button>
+      <h2 data-i18n="joinGroup">Entrar con código</h2>
+      <label class="field">
+        <span data-i18n="codeLabel">Código de 16 letras</span>
+        <input id="joinCode" maxlength="19" type="text" autocomplete="off" spellcheck="false" placeholder="abcd efgh ijkl mnop" />
+      </label>
+      <label class="field">
+        <span data-i18n="yourName">Tu nombre</span>
+        <input id="joinNick" maxlength="24" type="text" autocomplete="nickname" />
+      </label>
+      <button type="button" class="btn primary" id="btnDoJoin" data-i18n="enterChat">Entrar al chat</button>
+      <p class="hint" id="joinStatus"></p>
+    </div>
+  </section>
+
+  <section id="screenChat" class="screen">
+    <header class="chat-bar">
+      <button type="button" class="btn ghost" id="btnLeave" data-i18n="leave">Salir</button>
+      <div>
+        <h2 id="chatTitle">Grupo</h2>
+        <p class="hint" id="chatCode">Código: —</p>
+      </div>
+      <button type="button" class="btn ghost" id="btnCopyChat" data-i18n="copyCode">Copiar código</button>
+    </header>
+    <div class="log" id="chatLog"></div>
+    <div class="composer">
+      <div class="lang-row">
+        <button type="button" class="btn lang active" id="btnLangEs" data-i18n="spanish">Español</button>
+        <button type="button" class="btn lang" id="btnLangChn" data-i18n="chunna">Chunna</button>
+      </div>
+      <div class="send-row">
+        <textarea id="chatInput" rows="2" maxlength="240" data-i18n-placeholder="placeholderEs" placeholder="Escribí en español…"></textarea>
+        <button type="button" class="btn primary" id="btnSend" data-i18n="send">Enviar</button>
+      </div>
+      <p class="hint" id="chatStatus"></p>
+      <div class="kb" id="chunnaKb" hidden></div>
+    </div>
+  </section>
+
+  <script src="../../shared-music.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="game.js?v=cht2"></script>
+</body>
+</html>

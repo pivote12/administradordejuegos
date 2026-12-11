@@ -1706,6 +1706,30 @@
       backMarbles: L("Volver a las pelotitas", "Back to marbles", "Retour aux billes", "Zurück zu den Murmeln", "Voltar às bolinhas", "Torna alle biglie"),
       backPack: L("Volver al pack", "Back to the pack", "Retour au pack", "Zurück zum Pack", "Voltar ao pack", "Torna al pack"),
     },
+    cht: {
+      title: L("Chat", "Chat", "Chat", "Chat", "Chat", "Chat"),
+      subtitle: L(
+        "Creá un grupo, pasale el código de 16 letras y escriban en español o en Chunna.",
+        "Create a group, share the 16-letter code, and write in Spanish or Chunna.",
+        "Crée un groupe, partage le code de 16 lettres et écrivez en espagnol ou en chunna.",
+        "Erstelle eine Gruppe, teile den 16-Buchstaben-Code und schreibt auf Spanisch oder Chunna.",
+        "Crie um grupo, passe o código de 16 letras e escrevam em espanhol ou em Chunna.",
+        "Crea un gruppo, passa il codice di 16 lettere e scrivete in spagnolo o in Chunna."
+      ),
+      createGroup: L("Crear grupo", "Create group", "Créer un groupe", "Gruppe erstellen", "Criar grupo", "Crea gruppo"),
+      joinGroup: L("Entrar con código", "Join with code", "Entrer avec un code", "Mit Code beitreten", "Entrar com código", "Entra con il codice"),
+      groupName: L("Nombre del grupo", "Group name", "Nom du groupe", "Gruppenname", "Nome do grupo", "Nome del gruppo"),
+      yourName: L("Tu nombre", "Your name", "Ton nom", "Dein Name", "Seu nome", "Il tuo nome"),
+      codeLabel: L("Código de 16 letras", "16-letter code", "Code de 16 lettres", "16-Buchstaben-Code", "Código de 16 letras", "Codice di 16 lettere"),
+      copyCode: L("Copiar código", "Copy code", "Copier le code", "Code kopieren", "Copiar código", "Copia codice"),
+      enterChat: L("Entrar al chat", "Enter chat", "Entrer dans le chat", "Chat betreten", "Entrar no chat", "Entra nella chat"),
+      send: L("Enviar", "Send", "Envoyer", "Senden", "Enviar", "Invia"),
+      leave: L("Salir", "Leave", "Quitter", "Verlassen", "Sair", "Esci"),
+      spanish: L("Español", "Spanish", "Espagnol", "Spanisch", "Espanhol", "Spagnolo"),
+      chunna: L("Chunna", "Chunna", "Chunna", "Chunna", "Chunna", "Chunna"),
+      placeholderEs: L("Escribí en español…", "Write in Spanish…", "Écris en espagnol…", "Schreib auf Spanisch…", "Escreva em espanhol…", "Scrivi in spagnolo…"),
+      placeholderChn: L("Escribí con el teclado Chunna…", "Type with the Chunna keyboard…", "Écris avec le clavier chunna…", "Schreib mit der Chunna-Tastatur…", "Escreva com o teclado Chunna…", "Scrivi con la tastiera Chunna…"),
+    },
   };
 
   let currentGameId = null;

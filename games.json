@@ -515,6 +515,21 @@
       ],
       "creator": "José Rafael Rodriguez Morillo",
       "year": 2026
+    },
+    {
+      "id": "cht",
+      "name": "Chat",
+      "description": "Creá un grupo, compartí un código de 16 letras y escriban en español o en Chunna.",
+      "folder": "Chat",
+      "icon": "💬",
+      "tags": [
+        "chat",
+        "chunna",
+        "grupo",
+        "codigo"
+      ],
+      "creator": "José Rafael Rodriguez Morillo",
+      "year": 2026
     }
   ]
 }
