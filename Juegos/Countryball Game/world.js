@@ -344,7 +344,7 @@
       applySave(readSave());
       ready = true;
       invalidate();
-      setStatus("Tocá un countryball para cambiarle la cara, o el balde para pintar.");
+      setStatus("Arrastrá un país para moverlo, o tocá su countryball para cambiarle la cara.");
       countryList.forEach(ensureFlag);
       return true;
     } catch (_err) {
@@ -585,6 +585,64 @@
     invalidate();
   }
 
+  function shiftedCells(cells, dCol, dRow) {
+    const next = [];
+    for (let i = 0; i < cells.length; i++) {
+      const index = cells[i];
+      const row = (index / cols) | 0;
+      const col = index - row * cols;
+      const nextCol = col + dCol;
+      const nextRow = row + dRow;
+      if (nextCol < 0 || nextRow < 0 || nextCol >= cols || nextRow >= rows) return null;
+      next.push(nextRow * cols + nextCol);
+    }
+    return next;
+  }
+
+  function moveBlocksCountry(origin, owner, next) {
+    const taken = new Map();
+    for (let i = 0; i < next.length; i++) {
+      const other = origin[next[i]];
+      if (other && other !== owner) taken.set(other, (taken.get(other) || 0) + 1);
+    }
+    for (const [other, hits] of taken) {
+      let total = 0;
+      for (let i = 0; i < origin.length; i++) {
+        if (origin[i] === other) total++;
+      }
+      if (hits >= total) return true;
+    }
+    return false;
+  }
+
+  function placeMovedCountry(origin, owner, next) {
+    owners.set(origin);
+    const keep = new Set(next);
+    for (let i = 0; i < owners.length; i++) {
+      if (owners[i] === owner && !keep.has(i)) owners[i] = 0;
+    }
+    for (let i = 0; i < next.length; i++) owners[next[i]] = owner;
+    invalidate();
+  }
+
+  function moveCountry(event) {
+    const point = canvasPoint(event);
+    const dx = point.x - stroke.x;
+    const dy = point.y - stroke.y;
+    if (!stroke.moved && dx * dx + dy * dy < 25) return;
+    stroke.moved = true;
+    const index = cellAt(event);
+    if (index < 0) return;
+    const anchorRow = (stroke.anchor / cols) | 0;
+    const anchorCol = stroke.anchor - anchorRow * cols;
+    const row = (index / cols) | 0;
+    const col = index - row * cols;
+    const next = shiftedCells(stroke.cells, col - anchorCol, row - anchorRow);
+    if (!next || moveBlocksCountry(stroke.origin, stroke.owner, next)) return;
+    placeMovedCountry(stroke.origin, stroke.owner, next);
+    requestDraw();
+  }
+
   function syncFacePanel() {
     const box = $("worldFace");
     const hint = $("worldSideHint");
@@ -711,7 +769,7 @@
     showScreen();
     const ok = await ensureData();
     if (!ok) return;
-    if (!mode) setStatus("Tocá un countryball para cambiarle la cara, o el balde para pintar.");
+    if (!mode) setStatus("Arrastrá un país para moverlo, o tocá su countryball para cambiarle la cara.");
     requestAnimationFrame(resize);
   };
 
@@ -771,18 +829,51 @@
       /* el navegador a veces no puede capturar el puntero */
     }
     const point = canvasPoint(event);
-    if (event.button === 2 || event.button === 1 || mode === "") {
-      const ball = event.button === 0 ? ballAt(event) : null;
-      if (ball && mode === "") {
-        selected = ball.index;
-        syncFacePanel();
-        const country = countryList[ball.index - 1];
-        setStatus(esName(country) + " · cara " + (faces[country.id] || "feliz") + ".");
-        requestDraw();
-        stroke = null;
+    if (event.button === 2 || event.button === 1) {
+      stroke = { kind: "pan", x: point.x, y: point.y, vx: view.x, vy: view.y };
+      return;
+    }
+    if (mode === "") {
+      const index = cellAt(event);
+      const ball = ballAt(event);
+      const owner = ball ? ball.index : index >= 0 ? owners[index] : 0;
+      if (!owner) {
+        stroke = { kind: "pan", x: point.x, y: point.y, vx: view.x, vy: view.y };
         return;
       }
-      stroke = { kind: "pan", x: point.x, y: point.y, vx: view.x, vy: view.y };
+      const cells = [];
+      for (let i = 0; i < owners.length; i++) {
+        if (owners[i] === owner) cells.push(i);
+      }
+      let anchor = index;
+      if (!(index >= 0 && owners[index] === owner)) {
+        let sx = 0;
+        let sy = 0;
+        for (let i = 0; i < cells.length; i++) {
+          const cell = cells[i];
+          const cellRow = (cell / cols) | 0;
+          sx += cell - cellRow * cols;
+          sy += cellRow;
+        }
+        const col = Math.max(0, Math.min(cols - 1, Math.round(sx / cells.length)));
+        const row = Math.max(0, Math.min(rows - 1, Math.round(sy / cells.length)));
+        anchor = row * cols + col;
+      }
+      selected = owner;
+      syncFacePanel();
+      const country = countryList[owner - 1];
+      setStatus("Arrastrá " + esName(country) + " para mover su territorio.");
+      stroke = {
+        kind: "move",
+        owner,
+        cells,
+        origin: new Uint16Array(owners),
+        anchor,
+        x: point.x,
+        y: point.y,
+        moved: false,
+      };
+      requestDraw();
       return;
     }
     const index = cellAt(event);
@@ -829,12 +920,22 @@
       stroke.moved = true;
       if (!stroke.removing) tryClaim(index);
       requestDraw();
+      return;
     }
+    if (stroke.kind === "move") moveCountry(event);
   });
 
   function endStroke() {
     if (!stroke) return;
     if (stroke.kind === "claim" && stroke.removing && !stroke.moved) unclaim(stroke.index);
+    if (stroke.kind === "move" && stroke.moved) {
+      const country = countryList[stroke.owner - 1];
+      setStatus(esName(country) + " se movió. Su countryball quedó en el territorio.");
+      persist();
+    } else if (stroke.kind === "move") {
+      const country = countryList[stroke.owner - 1];
+      setStatus(esName(country) + " · cara " + (faces[country.id] || "feliz") + ".");
+    }
     if (stroke.kind === "paint" || stroke.kind === "claim") persist();
     stroke = null;
     requestDraw();
