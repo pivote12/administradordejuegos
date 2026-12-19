@@ -4,7 +4,7 @@
   const API = "https://technocore.chat";
   const NS = "cbr";
   const SAVE_KEY = "countryball-racer-v1";
-  const STREAM_CODE = "StreamDeCountryballs";
+  const STREAM_HASH = "86e552645660dceba8885c02c077b9dd968bfe539bb23c87d4a20f2432e746f5";
   const $ = (id) => document.getElementById(id);
   if (window.GameI18n) GameI18n.init("countryball-racer");
 
@@ -879,9 +879,15 @@
     show("screenFriends");
   }
 
+  async function hashText(text) {
+    const data = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  }
+
   async function useCode() {
     const raw = $("friendCode").value.trim();
-    if (raw === STREAM_CODE) {
+    if (raw && (await hashText(raw)) === STREAM_HASH) {
       save.streamUnlocked = true;
       persist();
       $("homeStatus").textContent = "Stream desbloqueado para siempre.";
