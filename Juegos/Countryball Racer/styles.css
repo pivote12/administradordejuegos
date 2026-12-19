@@ -1,0 +1,77 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #f8fafc;
+  background: linear-gradient(165deg, #10231c, #07140f 60%, #04100c);
+}
+.screen { display: none; min-height: 100vh; padding: 16px; }
+.screen.active { display: block; }
+#screenAccount.active, #screenHome.active, #screenFriends.active, #screenGames.active, #screenCreative.active, #screenStream.active {
+  display: flex;
+  justify-content: center;
+}
+.card {
+  width: min(560px, 100%);
+  margin-top: 4vh;
+  padding: 22px;
+  border-radius: 22px;
+  background: rgb(12 32 26 / 0.94);
+  border: 1px solid rgb(244 185 66 / 0.35);
+  display: grid;
+  gap: 10px;
+}
+.card.wide { width: min(980px, 100%); }
+.badge { margin: 0; font-size: 2.2rem; }
+h1, h2, h3 { margin: 0; }
+.hint, .creator { color: #b7c9c0; margin: 0; }
+.field { display: grid; gap: 6px; }
+input, select {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: rgb(0 0 0 / 0.28);
+  color: #f8fafc;
+  font: inherit;
+  padding: 10px 12px;
+}
+.btn {
+  border: 0;
+  border-radius: 12px;
+  padding: 0.7rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  color: #f8fafc;
+  background: rgb(255 255 255 / 0.08);
+  text-decoration: none;
+}
+.btn.primary { background: #f4b942; color: #1a1405; }
+.btn.accent { background: #3ecf8e; color: #062016; }
+.btn.ghost { background: transparent; border: 1px solid rgb(255 255 255 / 0.16); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.top, .actions, .playbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.top { justify-content: space-between; }
+.idline { font-size: 1.2rem; margin: 0; }
+.games, .list { display: grid; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.games { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+.game-card, .friend-row, .chip {
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(0 0 0 / 0.22);
+  border-radius: 14px;
+  padding: 10px;
+}
+.chip { cursor: pointer; display: inline-flex; }
+.chip.on { outline: 2px solid #f4b942; }
+#playCanvas, #streamCanvas, #editCanvas {
+  width: 100%;
+  background: #0b1c33;
+  border-radius: 16px;
+  border: 3px solid #111;
+  touch-action: none;
+  display: block;
+}
+#screenPlay.active { display: grid; gap: 8px; }
+#homeBall { border-radius: 50%; background: #fff; }

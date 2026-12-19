@@ -725,6 +725,20 @@ const GAME_I18N = {
     ja: { name: "チャット", description: "グループを作り、16文字のコードを共有して、スペイン語かChunnaで書く。" },
     ko: { name: "채팅", description: "그룹을 만들고 16글자 코드를 공유한 뒤 스페인어나 Chunna로 쓴다." },
   },
+  "countryball-racer": {
+    es: { name: "Countryball Racer", description: "Creá tu cuenta, juntá amigos con tu ID y corré 50 minijuegos con tu countryball." },
+    en: { name: "Countryball Racer", description: "Create your account, add friends with your ID, and race 50 minigames as your countryball." },
+    fr: { name: "Countryball Racer", description: "Crée ton compte, ajoute des amis avec ton ID et cours 50 mini-jeux avec ta countryball." },
+    de: { name: "Countryball Racer", description: "Erstelle dein Konto, füge Freunde mit deiner ID hinzu und fahre 50 Minispiele mit deinem Countryball." },
+    pt: { name: "Countryball Racer", description: "Crie sua conta, adicione amigos com seu ID e corra 50 minijogos com sua countryball." },
+    it: { name: "Countryball Racer", description: "Crea il tuo account, aggiungi amici con il tuo ID e corri 50 minigiochi con la tua countryball." },
+    ru: { name: "Countryball Racer", description: "Создай аккаунт, добавь друзей по ID и пройди 50 мини-игр своим кантриболом." },
+    pl: { name: "Countryball Racer", description: "Utwórz konto, dodaj znajomych przez ID i ścigaj się w 50 minigrach swoją countryball." },
+    nl: { name: "Countryball Racer", description: "Maak je account, voeg vrienden toe met je ID en race 50 minigames met je countryball." },
+    zh: { name: "Countryball Racer", description: "创建账号，用 ID 添加好友，并用你的国家球挑战 50 个小游戏。" },
+    ja: { name: "Countryball Racer", description: "アカウントを作り、IDで友達を追加し、自分のカントリーボールで50のミニゲームを走る。" },
+    ko: { name: "Countryball Racer", description: "계정을 만들고 ID로 친구를 추가한 뒤 컨트리볼로 50개 미니게임을 달린다." },
+  },
 };
 
 const FALLBACK_GAMES = [
@@ -1072,6 +1086,16 @@ const FALLBACK_GAMES = [
     creator: "José Rafael Rodriguez Morillo",
     year: 2026,
   },
+  {
+    id: "countryball-racer",
+    name: "Countryball Racer",
+    description: "Creá tu cuenta, juntá amigos con tu ID y corré 50 minijuegos con tu countryball.",
+    folder: "Countryball Racer",
+    icon: "🏁",
+    tags: ["countryball", "carrera", "minijuegos", "amigos"],
+    creator: "José Rafael Rodriguez Morillo",
+    year: 2026,
+  },
 ];
 
 const gameGrid = document.getElementById("gameGrid");
@@ -1262,7 +1286,7 @@ async function loadGames() {
     if (location.protocol === "file:") {
       throw new Error("file-protocol");
     }
-    const response = await fetch("games.json?v=menu53", { cache: "no-store" });
+    const response = await fetch("games.json?v=menu54", { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo leer games.json");
     const data = await response.json();
     allGames = (data.games || [])

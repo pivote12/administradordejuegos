@@ -504,7 +504,7 @@
       "name": "Chunna Idioma",
       "description": "Traductor, diccionario ES→Chunna, aprendizaje, charlas online y racha.",
       "folder": "Chunna Idioma",
-      "playUrl": "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci27",
+      "playUrl": "https://servidordejose.com/Juegos/Chunna%20Idioma/index.html?v=ci28",
       "icon": "≬⩤",
       "tags": [
         "idioma",
@@ -527,6 +527,21 @@
         "chunna",
         "grupo",
         "codigo"
+      ],
+      "creator": "José Rafael Rodriguez Morillo",
+      "year": 2026
+    },
+    {
+      "id": "countryball-racer",
+      "name": "Countryball Racer",
+      "description": "Creá tu cuenta, juntá amigos con tu ID y corré 50 minijuegos con tu countryball.",
+      "folder": "Countryball Racer",
+      "icon": "🏁",
+      "tags": [
+        "countryball",
+        "carrera",
+        "minijuegos",
+        "amigos"
       ],
       "creator": "José Rafael Rodriguez Morillo",
       "year": 2026

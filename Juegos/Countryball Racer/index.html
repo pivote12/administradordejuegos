@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Countryball Racer</title>
+  <link rel="stylesheet" href="styles.css?v=cbr2" />
+  <link rel="stylesheet" href="../../shared-music.css?v=global1" />
+</head>
+<body>
+  <section id="screenAccount" class="screen active">
+    <div class="card">
+      <p class="badge">🏁</p>
+      <h1 data-i18n="title">Countryball Racer</h1>
+      <p class="hint" data-i18n="subtitle">Creá tu cuenta con tu nombre y tu país.</p>
+      <p class="creator">José Rafael Rodriguez Morillo · 2026</p>
+      <label class="field"><span>Nombre</span><input id="accName" maxlength="24" type="text" /></label>
+      <label class="field"><span>País</span><select id="accCountry"></select></label>
+      <button type="button" class="btn primary" id="btnCreateAccount">Crear cuenta</button>
+      <p class="hint" id="accStatus"></p>
+      <a class="btn ghost" href="../../index.html">Volver al administrador</a>
+    </div>
+  </section>
+
+  <section id="screenHome" class="screen">
+    <div class="card wide">
+      <header class="top">
+        <div>
+          <h1>Countryball Racer</h1>
+          <p class="hint" id="homeWho"></p>
+        </div>
+        <canvas id="homeBall" width="72" height="72"></canvas>
+      </header>
+      <p class="idline">Tu ID: <strong id="homeId">--------</strong></p>
+      <p class="hint">Monedas: <strong id="homeCoins">0</strong> · Juegos ganados: <strong id="homeWins">0</strong>/50</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btnGames">Jugar</button>
+        <button type="button" class="btn" id="btnFriends">Amigos</button>
+        <button type="button" class="btn" id="btnCreative" hidden>Modo creativo</button>
+        <button type="button" class="btn accent" id="btnStream" hidden>Stream</button>
+      </div>
+      <label class="field">
+        <span>Código o ID de un amigo</span>
+        <input id="friendCode" maxlength="24" type="text" placeholder="ID de 8 dígitos o StreamDeCountryballs" />
+      </label>
+      <button type="button" class="btn" id="btnAddFriend">Usar código</button>
+      <p class="hint" id="homeStatus"></p>
+      <a class="btn ghost" href="../../index.html">Volver al administrador</a>
+    </div>
+  </section>
+
+  <section id="screenFriends" class="screen">
+    <div class="card wide">
+      <button type="button" class="btn ghost" id="btnBackFriends">←</button>
+      <h2>Amigos</h2>
+      <div id="friendList" class="list"></div>
+    </div>
+  </section>
+
+  <section id="screenGames" class="screen">
+    <div class="card wide">
+      <button type="button" class="btn ghost" id="btnBackGames">←</button>
+      <h2>50 juegos</h2>
+      <p class="hint">Los primeros cuatro son gratis. Los siguientes cuestan más monedas.</p>
+      <div id="gameList" class="games"></div>
+    </div>
+  </section>
+
+  <section id="screenPlay" class="screen">
+    <header class="playbar">
+      <button type="button" class="btn ghost" id="btnQuitPlay">←</button>
+      <div>
+        <h2 id="playTitle">Juego</h2>
+        <p class="hint" id="playRule"></p>
+      </div>
+    </header>
+    <canvas id="playCanvas" width="900" height="520"></canvas>
+    <p class="hint" id="playStatus">Movete con WASD, flechas o el dedo.</p>
+  </section>
+
+  <section id="screenCreative" class="screen">
+    <div class="card wide">
+      <button type="button" class="btn ghost" id="btnBackCreative">←</button>
+      <h2>Modo creativo</h2>
+      <p class="hint">Elegí entre 3 y 16 países. Después usá un mapa real o creá uno.</p>
+      <div id="creativeCountries" class="chips"></div>
+      <p class="hint" id="creativeCount">0 países</p>
+      <label class="field"><span>Nombre de un mapa real</span><input id="realMapName" maxlength="40" type="text" placeholder="Ej: Cataratas" /></label>
+      <button type="button" class="btn" id="btnUseRealMap">Usar mapa real</button>
+      <h3>Crear mapa</h3>
+      <p class="hint">Tocá el mapa para poner obstáculos. Después marcá la meta.</p>
+      <div class="actions">
+        <button type="button" class="btn" id="btnPlaceGoal">Marcar meta</button>
+        <button type="button" class="btn" id="btnClearMap">Limpiar</button>
+      </div>
+      <label class="field">
+        <span>Qué hay que hacer para ganar</span>
+        <select id="customRule">
+          <option value="race">Llegar primero a la meta</option>
+          <option value="collect">Juntar las estrellas</option>
+          <option value="survive">Sobrevivir sin tocar obstáculos</option>
+        </select>
+      </label>
+      <canvas id="editCanvas" width="640" height="320"></canvas>
+      <button type="button" class="btn primary" id="btnStartCreative">Empezar competencia</button>
+      <p class="hint" id="creativeStatus"></p>
+    </div>
+  </section>
+
+  <section id="screenStream" class="screen">
+    <div class="card wide">
+      <button type="button" class="btn ghost" id="btnBackStream">←</button>
+      <h2>Stream de Countryballs</h2>
+      <p class="hint" id="streamInfo">Todos pueden unirse y comentar un país.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="btnStartStream">Empezar stream</button>
+        <button type="button" class="btn" id="btnJoinStream">Unirme</button>
+        <button type="button" class="btn accent" id="btnRunStream" hidden>Empezar 400 partidas</button>
+      </div>
+      <label class="field"><span>ID del stream</span><input id="streamIdInput" maxlength="8" type="text" /></label>
+      <label class="field"><span>Comentar un país</span><input id="streamCountry" maxlength="40" type="text" placeholder="Ej: Argentina" /></label>
+      <label class="field"><span>Comentario</span><input id="streamComment" maxlength="120" type="text" placeholder="Apoyá al stream o ayudá a alguien" /></label>
+      <button type="button" class="btn" id="btnSendComment">Comentar</button>
+      <div id="hostPicks" hidden>
+        <p class="hint">Faltan countryballs. Elegí los que faltan.</p>
+        <div id="hostCountryPicks" class="chips"></div>
+        <button type="button" class="btn primary" id="btnConfirmPicks">Confirmar countryballs</button>
+      </div>
+      <div id="streamLog" class="list"></div>
+      <p class="hint" id="streamStatus"></p>
+      <canvas id="streamCanvas" width="900" height="420"></canvas>
+    </div>
+  </section>
+
+  <script src="../../shared-music.js"></script>
+  <script src="../../i18n.js"></script>
+  <script src="game.js?v=cbr3"></script>
+</body>
+</html>

@@ -1730,6 +1730,17 @@
       placeholderEs: L("Escribí en español…", "Write in Spanish…", "Écris en espagnol…", "Schreib auf Spanisch…", "Escreva em espanhol…", "Scrivi in spagnolo…"),
       placeholderChn: L("Escribí con el teclado Chunna…", "Type with the Chunna keyboard…", "Écris avec le clavier chunna…", "Schreib mit der Chunna-Tastatur…", "Escreva com o teclado Chunna…", "Scrivi con la tastiera Chunna…"),
     },
+    "countryball-racer": {
+      title: L("Countryball Racer", "Countryball Racer", "Countryball Racer", "Countryball Racer", "Countryball Racer", "Countryball Racer"),
+      subtitle: L(
+        "Creá tu cuenta, juntá amigos y corré minijuegos con tu countryball.",
+        "Create your account, add friends, and race minigames as your countryball.",
+        "Crée ton compte, ajoute des amis et cours des mini-jeux avec ta countryball.",
+        "Erstelle dein Konto, füge Freunde hinzu und fahre Minispiele mit deinem Countryball.",
+        "Crie sua conta, adicione amigos e corra minijogos com sua countryball.",
+        "Crea il tuo account, aggiungi amici e corri minigiochi con la tua countryball."
+      ),
+    },
   };
 
   let currentGameId = null;

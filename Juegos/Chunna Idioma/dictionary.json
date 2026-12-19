@@ -2399,6 +2399,50 @@
         "Que tiene el color más oscuro.",
         "Oscuro, falto de luz."
       ]
+    },
+    {
+      "chunna": "Ϡ⪮⪮⫲",
+      "ipa": "ʌɪrfzʌzʌdpə",
+      "help": "airzazadpa",
+      "words": {
+        "es": "frio",
+        "en": "cold",
+        "fr": "froid",
+        "de": "kalt",
+        "pt": "frio",
+        "it": "freddo",
+        "ru": "холод",
+        "pl": "zimno",
+        "nl": "koud",
+        "zh": "冷",
+        "ja": "寒い",
+        "ko": "추위",
+        "ar": "بارد",
+        "hi": "ठंडा",
+        "tr": "soğuk",
+        "sv": "kall",
+        "no": "kald",
+        "da": "kold",
+        "fi": "kylmä",
+        "el": "κρύο",
+        "he": "קור",
+        "th": "หนาว",
+        "vi": "lạnh",
+        "id": "dingin",
+        "ms": "sejuk",
+        "uk": "холод",
+        "cs": "zima",
+        "ro": "frig",
+        "hu": "hideg",
+        "ca": "fred",
+        "sw": "baridi",
+        "ga": "fuar"
+      },
+      "definicion": [
+        "Que tiene una temperatura baja.",
+        "Dicho de una persona: poco afectuosa o entusiasta.",
+        "Que no está caliente."
+      ]
     }
   ]
 }
