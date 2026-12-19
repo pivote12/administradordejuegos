@@ -739,6 +739,20 @@ const GAME_I18N = {
     ja: { name: "Countryball Racer", description: "アカウントを作り、IDで友達を追加し、自分のカントリーボールで50のミニゲームを走る。" },
     ko: { name: "Countryball Racer", description: "계정을 만들고 ID로 친구를 추가한 뒤 컨트리볼로 50개 미니게임을 달린다." },
   },
+  "aleatory-decidy": {
+    es: { name: "Aleatory Decidy", description: "Histograma del 1 al 100: tocá + para sumar 1. Al salir, todo vuelve a 0." },
+    en: { name: "Aleatory Decidy", description: "Histogram from 1 to 100: tap + to add 1. When you leave, everything goes back to 0." },
+    fr: { name: "Aleatory Decidy", description: "Histogramme de 1 à 100 : touche + pour ajouter 1. En partant, tout revient à 0." },
+    de: { name: "Aleatory Decidy", description: "Histogramm von 1 bis 100: Tippe +, um 1 zu addieren. Beim Verlassen wird alles wieder 0." },
+    pt: { name: "Aleatory Decidy", description: "Histograma de 1 a 100: toque + para somar 1. Ao sair, tudo volta a 0." },
+    it: { name: "Aleatory Decidy", description: "Istogramma da 1 a 100: tocca + per aggiungere 1. Uscendo, tutto torna a 0." },
+    ru: { name: "Aleatory Decidy", description: "Гистограмма от 1 до 100: нажми +, чтобы добавить 1. При выходе всё снова становится 0." },
+    pl: { name: "Aleatory Decidy", description: "Histogram od 1 do 100: naciśnij +, aby dodać 1. Po wyjściu wszystko wraca do 0." },
+    nl: { name: "Aleatory Decidy", description: "Histogram van 1 tot 100: tik op + om 1 op te tellen. Bij vertrek wordt alles weer 0." },
+    zh: { name: "Aleatory Decidy", description: "1 到 100 的直方图：点 + 加 1。离开后全部回到 0。" },
+    ja: { name: "Aleatory Decidy", description: "1から100のヒストグラム。+で1を足す。出るとすべて0に戻る。" },
+    ko: { name: "Aleatory Decidy", description: "1부터 100까지 히스토그램. +를 누르면 1이 더해지고, 나가면 모두 0이 된다." },
+  },
 };
 
 const FALLBACK_GAMES = [
@@ -1096,6 +1110,16 @@ const FALLBACK_GAMES = [
     creator: "José Rafael Rodriguez Morillo",
     year: 2026,
   },
+  {
+    id: "aleatory-decidy",
+    name: "Aleatory Decidy",
+    description: "Histograma del 1 al 100: tocá + para sumar 1. Al salir, todo vuelve a 0.",
+    folder: "Aleatory Decidy",
+    icon: "📊",
+    tags: ["histograma", "numeros", "decidir"],
+    creator: "José Rafael Rodriguez Morillo",
+    year: 2026,
+  },
 ];
 
 const gameGrid = document.getElementById("gameGrid");
@@ -1286,7 +1310,7 @@ async function loadGames() {
     if (location.protocol === "file:") {
       throw new Error("file-protocol");
     }
-    const response = await fetch("games.json?v=menu54", { cache: "no-store" });
+    const response = await fetch("games.json?v=menu55", { cache: "no-store" });
     if (!response.ok) throw new Error("No se pudo leer games.json");
     const data = await response.json();
     allGames = (data.games || [])

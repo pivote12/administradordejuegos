@@ -545,6 +545,20 @@
       ],
       "creator": "José Rafael Rodriguez Morillo",
       "year": 2026
+    },
+    {
+      "id": "aleatory-decidy",
+      "name": "Aleatory Decidy",
+      "description": "Histograma del 1 al 100: tocá + para sumar 1. Al salir, todo vuelve a 0.",
+      "folder": "Aleatory Decidy",
+      "icon": "📊",
+      "tags": [
+        "histograma",
+        "numeros",
+        "decidir"
+      ],
+      "creator": "José Rafael Rodriguez Morillo",
+      "year": 2026
     }
   ]
 }

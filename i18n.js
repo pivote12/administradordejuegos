@@ -1741,6 +1741,25 @@
         "Crea il tuo account, aggiungi amici e corri minigiochi con la tua countryball."
       ),
     },
+    "aleatory-decidy": {
+      title: L("Aleatory Decidy", "Aleatory Decidy", "Aleatory Decidy", "Aleatory Decidy", "Aleatory Decidy", "Aleatory Decidy"),
+      subtitle: L(
+        "Tocá + para sumar 1 a una barra. Las barras no cambian de lugar.",
+        "Tap + to add 1 to a bar. Bars keep their place.",
+        "Touche + pour ajouter 1 à une barre. Les barres restent à leur place.",
+        "Tippe +, um einer Säule 1 hinzuzufügen. Die Säulen bleiben an ihrem Platz.",
+        "Toque + para somar 1 a uma barra. As barras não mudam de lugar.",
+        "Tocca + per aggiungere 1 a una barra. Le barre restano al loro posto."
+      ),
+      backToAdmin: L(
+        "Volver al administrador",
+        "Back to admin",
+        "Retour à l'administrateur",
+        "Zurück zum Administrator",
+        "Voltar ao administrador",
+        "Torna all'amministratore"
+      ),
+    },
   };
 
   let currentGameId = null;
