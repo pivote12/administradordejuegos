@@ -2487,6 +2487,50 @@
         "Gustosa, apetecible, agradable o divertida.",
         "Que goza de perfecta salud."
       ]
+    },
+    {
+      "chunna": "\u22fa\u22d3\u2af2",
+      "ipa": "t\u0283\u028aio\u028ap\u0259",
+      "help": "chuioupa",
+      "words": {
+        "es": "ciudad",
+        "en": "city",
+        "fr": "ville",
+        "de": "stadt",
+        "pt": "cidade",
+        "it": "citt\u00e0",
+        "ru": "\u0433\u043e\u0440\u043e\u0434",
+        "pl": "miasto",
+        "nl": "stad",
+        "zh": "\u57ce\u5e02",
+        "ja": "\u90fd\u5e02",
+        "ko": "\ub3c4\uc2dc",
+        "ar": "\u0645\u062f\u064a\u0646\u0629",
+        "hi": "\u0936\u0939\u0930",
+        "tr": "\u015fehir",
+        "sv": "stad",
+        "no": "by",
+        "da": "by",
+        "fi": "kaupunki",
+        "el": "\u03c0\u03cc\u03bb\u03b7",
+        "he": "\u05e2\u05d9\u05e8",
+        "th": "\u0e40\u0e21\u0e37\u0e2d\u0e07",
+        "vi": "th\u00e0nh ph\u1ed1",
+        "id": "kota",
+        "ms": "bandar",
+        "uk": "\u043c\u0456\u0441\u0442\u043e",
+        "cs": "m\u011bsto",
+        "ro": "ora\u0219",
+        "hu": "v\u00e1ros",
+        "ca": "ciutat",
+        "sw": "mji",
+        "ga": "cathair"
+      },
+      "definicion": [
+        "Conjunto de edificios y calles, regido por un ayuntamiento, cuya poblaci\u00f3n densa se dedica por lo com\u00fan a actividades no agr\u00edcolas.",
+        "Lo urbano, en oposici\u00f3n a lo rural.",
+        "Ayuntamiento o corporaci\u00f3n municipal."
+      ]
     }
   ]
 }
