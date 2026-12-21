@@ -2443,6 +2443,50 @@
         "Dicho de una persona: poco afectuosa o entusiasta.",
         "Que no está caliente."
       ]
+    },
+    {
+      "chunna": "\u22d3\u2aae\u22c8\u2aae\u2a64",
+      "ipa": "io\u028az\u028ck\u026alz\u028ct\u0259tr\u028c",
+      "help": "i\u00f3sukilzatetra",
+      "words": {
+        "es": "buena",
+        "en": "good",
+        "fr": "bonne",
+        "de": "gute",
+        "pt": "boa",
+        "it": "buona",
+        "ru": "\u0445\u043e\u0440\u043e\u0448\u0430\u044f",
+        "pl": "dobra",
+        "nl": "goede",
+        "zh": "\u597d",
+        "ja": "\u826f\u3044",
+        "ko": "\uc88b\uc740",
+        "ar": "\u062c\u064a\u062f\u0629",
+        "hi": "\u0905\u091a\u094d\u091b\u0940",
+        "tr": "iyi",
+        "sv": "bra",
+        "no": "bra",
+        "da": "god",
+        "fi": "hyv\u00e4",
+        "el": "\u03ba\u03b1\u03bb\u03ae",
+        "he": "\u05d8\u05d5\u05d1\u05d4",
+        "th": "\u0e14\u0e35",
+        "vi": "t\u1ed1t",
+        "id": "baik",
+        "ms": "baik",
+        "uk": "\u0434\u043e\u0431\u0440\u0430",
+        "cs": "dobr\u00e1",
+        "ro": "bun\u0103",
+        "hu": "j\u00f3",
+        "ca": "bona",
+        "sw": "nzuri",
+        "ga": "mhaith"
+      },
+      "definicion": [
+        "De valor positivo, acorde con las cualidades que cabe atribuirle por su naturaleza o destino.",
+        "Gustosa, apetecible, agradable o divertida.",
+        "Que goza de perfecta salud."
+      ]
     }
   ]
 }
