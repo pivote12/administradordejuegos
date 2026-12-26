@@ -200,6 +200,13 @@
     return langSelect.value || "es";
   }
 
+  function addMapEntry(map, key, entry) {
+    if (!key) return;
+    const list = map.get(key) || [];
+    if (!list.some((item) => item.chunna === entry.chunna)) list.push(entry);
+    map.set(key, list);
+  }
+
   function buildMaps(lang) {
     const toChunna = new Map();
     const toSource = new Map();
@@ -207,11 +214,11 @@
       const local = entry.words && entry.words[lang];
       const spanish = entry.words && entry.words.es;
       if (local) {
-        toChunna.set(fold(local), entry);
+        addMapEntry(toChunna, fold(local), entry);
         toSource.set(entry.chunna, { word: local, entry: entry });
       }
       if (spanish) {
-        toChunna.set(fold(spanish), entry);
+        addMapEntry(toChunna, fold(spanish), entry);
       }
       if (!toSource.has(entry.chunna)) {
         toSource.set(entry.chunna, {
@@ -221,6 +228,10 @@
       }
     });
     return { toChunna, toSource };
+  }
+
+  function chunnaForms(entries) {
+    return (entries || []).map((entry) => entry.chunna).join(" / ");
   }
 
   // Conserva espacios y signos ¿?¡!,.;: sin traducirlos.
@@ -236,13 +247,13 @@
     const out = parts.map((part) => {
       if (!part) return part;
       if (/^\s+$/.test(part) || SKIP_PUNCT.test(part[0])) return part;
-      const entry = toChunna.get(fold(part));
-      if (!entry) {
+      const entries = toChunna.get(fold(part)) || [];
+      if (!entries.length) {
         missing.push(part);
         return part;
       }
-      hits.push(entry);
-      return entry.chunna;
+      entries.forEach((entry) => hits.push(entry));
+      return chunnaForms(entries);
     });
     return { text: out.join(""), hits: hits, missing: missing };
   }
@@ -738,6 +749,10 @@
   let lastRecorded = { es: "", chunna: "" };
 
   function wordKey(entry) {
+    return fold((entry.words && entry.words.es) || "") + "|" + (entry.chunna || "");
+  }
+
+  function legacyWordKey(entry) {
     return fold((entry.words && entry.words.es) || entry.chunna);
   }
 
@@ -821,7 +836,8 @@
 
   function getLevel(entry) {
     const key = wordKey(entry);
-    const n = Math.floor(Number(learnProgress[key]) || 0);
+    const legacy = legacyWordKey(entry);
+    const n = Math.floor(Number(learnProgress[key] ?? learnProgress[legacy]) || 0);
     return Math.max(0, Math.min(5, n));
   }
 
@@ -864,34 +880,49 @@
     return stats.total > 0 && stats.mastered === stats.total;
   }
 
-  function entryByEs(word) {
+  function entriesByEs(word) {
     const key = fold(word);
-    return allEntries().find((e) => fold((e.words && e.words.es) || "") === key) || null;
+    return allEntries().filter((e) => fold((e.words && e.words.es) || "") === key);
+  }
+
+  function entryByEs(word) {
+    return entriesByEs(word)[0] || null;
   }
 
   function translateEsPhrase(esText) {
     const parts = String(esText || "").split(/(\s+|·)/);
     const out = [];
     const helps = [];
+    const variants = [""];
     let ok = true;
     parts.forEach((part) => {
       if (!part || /^\s+$/.test(part) || part === "·") {
-        out.push(part === "·" ? "·" : part);
+        const piece = part === "·" ? "·" : part;
+        out.push(piece);
+        for (let i = 0; i < variants.length; i += 1) variants[i] += piece;
         return;
       }
-      const entry = entryByEs(part);
-      if (!entry) {
+      const entries = entriesByEs(part);
+      if (!entries.length) {
         ok = false;
         out.push(part);
+        for (let i = 0; i < variants.length; i += 1) variants[i] += part;
         return;
       }
-      out.push(entry.chunna);
-      helps.push(entry.help);
+      out.push(chunnaForms(entries));
+      entries.forEach((entry) => helps.push(entry.help));
+      const next = [];
+      variants.forEach((base) => {
+        entries.forEach((entry) => next.push(base + entry.chunna));
+      });
+      variants.length = 0;
+      next.forEach((item) => variants.push(item));
     });
     return {
       ok: ok,
       es: esText,
       chunna: out.join("").replace(/\s+/g, " ").trim(),
+      variants: variants.map((item) => item.replace(/\s+/g, " ").trim()),
       help: helps.join(" · ")
     };
   }
@@ -978,7 +1009,8 @@
   }
 
   function distractors(entry, field, count) {
-    const others = shuffle(allEntries().filter((e) => wordKey(e) !== wordKey(entry)));
+    const sameWord = fold((entry.words && entry.words.es) || "");
+    const others = shuffle(allEntries().filter((e) => fold((e.words && e.words.es) || "") !== sameWord));
     const out = [];
     for (let i = 0; i < others.length && out.length < count; i += 1) {
       let value = "";
@@ -1354,10 +1386,11 @@
     const expected = translateEsPhrase(expectedEs);
     const nTyped = normalizePhrase(typed);
     if (!nTyped) return false;
-    if (nTyped === normalizePhrase(expected.chunna)) return true;
+    const expectedForms = (expected.variants && expected.variants.length ? expected.variants : [expected.chunna]).map(normalizePhrase);
+    if (expectedForms.indexOf(nTyped) >= 0) return true;
     if (nTyped === normalizePhrase(expectedEs)) return true;
     const fromEs = translateEsPhrase(typed);
-    if (fromEs.ok && normalizePhrase(fromEs.chunna) === normalizePhrase(expected.chunna)) return true;
+    if (fromEs.ok && (fromEs.variants || [fromEs.chunna]).some((form) => expectedForms.indexOf(normalizePhrase(form)) >= 0)) return true;
     return false;
   }
 
@@ -1799,7 +1832,7 @@
   }
 
   async function loadDict() {
-    const res = await fetch("dictionary.json?v=ci31", { cache: "no-store" });
+    const res = await fetch("dictionary.json?v=ci32", { cache: "no-store" });
     if (!res.ok) throw new Error("No se pudo cargar el diccionario Chunna");
     dict = await res.json();
     buildChunnaKeyboard();
